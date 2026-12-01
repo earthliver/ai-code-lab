@@ -1,0 +1,36 @@
+{
+  "name": "@efpat/shared",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./channels": "./src/ipc/channels.ts",
+    "./agent": "./src/agent/index.ts",
+    "./history": "./src/history.ts",
+    "./agentkit": "./src/agentkit.ts",
+    "./statusFormat": "./src/statusFormat.ts",
+    "./prices": "./src/prices.ts",
+    "./stats": "./src/stats.ts",
+    "./vpn": "./src/vpn.ts",
+    "./git": "./src/git.ts",
+    "./accounts": "./src/accounts.ts",
+    "./i18n": "./src/i18n/index.ts",
+    "./dangerousPath": "./src/dangerousPath.ts",
+    "./openable": "./src/openable.ts",
+    "./forbiddenFolder": "./src/forbiddenFolder.ts",
+    "./platformPath": "./src/platformPath.ts",
+    "./processGroup": "./src/processGroup.ts",
+    "./secretStore": "./src/secretStore.ts",
+    "./forge": "./src/forge.ts",
+    "./unifiedPatch": "./src/unifiedPatch.ts",
+    "./prompts": "./src/prompts.ts",
+    "./quickButtons": "./src/quickButtons.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "zod": "4.6.7"
+  }
+}

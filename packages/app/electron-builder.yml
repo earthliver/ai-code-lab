@@ -1,0 +1,103 @@
+appId: com.aicodelab.desktop
+productName: AI Code Lab
+copyright: Konstantin Lytnya
+# имя пакета в поставке: из него установщик на пользователя берёт папку (%LOCALAPPDATA%\Programs\ai-code-lab);
+# без этого вышло бы «@efpatapp» из @efpat/app. Папку данных задаёт productName, от этого имени она не зависит.
+extraMetadata:
+  name: ai-code-lab
+directories:
+  output: ../../release
+  buildResources: build
+# Все JS-зависимости уже в бандле out/ — node_modules не нужны
+files:
+  - out/**
+  - package.json
+npmRebuild: false
+nodeGypRebuild: false
+# Electron уже скачан при установке зависимостей — не качаем второй раз
+electronDist: ../../node_modules/electron/dist
+electronVersion: 44.7.2
+asar: true
+# общие для всех ОС ресурсы; свои у каждой ОС (claude, node-pty) — в win: и mac:
+extraResources:
+  # значок приложения на выбор (main/appIcon.ts): маскот и атом Electron
+  - from: build/icon.png
+    to: app-icons/mascot.png
+  - from: build/app-icons/atom.png
+    to: app-icons/atom.png
+  # лицензии сторонних компонентов (scripts/check-licenses.mjs + third-party-notices.mjs, перед упаковкой)
+  - from: build/THIRD_PARTY_NOTICES.txt
+    to: THIRD_PARTY_NOTICES.txt
+afterPack: ../../scripts/after-pack.cjs
+publish: null
+win:
+  target:
+    - target: dir
+  icon: build/icon.ico
+  executableName: AICodeLab
+  # ресурсы — у каждой ОС свои: claude и node-pty своей платформы
+  extraResources:
+    - from: ../../node_modules/@anthropic-ai/claude-agent-sdk-win32-x64/claude.exe
+      to: claude/claude.exe
+    # терминал: node-pty папкой (не в бандле и не в asar) — готовая сборка ConPTY под x64, без отладочных .pdb
+    - from: ../../node_modules/node-pty
+      to: node-pty
+      filter:
+        - package.json
+        - LICENSE
+        - lib/**/*.js
+        - '!lib/**/*.test.js'
+        - prebuilds/win32-x64/**
+        - '!**/*.pdb'
+# macOS (решения владельца 24.11.2026): только dmg, только arm64, без подписи Developer ID и нотаризации — ad-hoc
+# подпись (Apple Silicon без подписи вовсе не запускает). hardenedRuntime не нужен без нотаризации, а с ним ad-hoc
+# подпись не пустила бы pty.node (проверка библиотек). claude из Agent SDK подписан Anthropic — его подпись не трогаем
+# (signIgnore): по ней Связка ключей узнаёт claude и не спрашивает доступ к входу заново после каждого обновления.
+mac:
+  target:
+    - target: dmg
+      arch:
+        - arm64
+  icon: build/icon.png
+  category: public.app-category.developer-tools
+  identity: '-'
+  hardenedRuntime: false
+  gatekeeperAssess: false
+  signIgnore:
+    - 'Contents/Resources/claude/claude$'
+  extraResources:
+    - from: ../../node_modules/@anthropic-ai/claude-agent-sdk-darwin-arm64/claude
+      to: claude/claude
+    # терминал: node-pty папкой — готовая сборка darwin-arm64 (pty.node и spawn-helper)
+    - from: ../../node_modules/node-pty
+      to: node-pty
+      filter:
+        - package.json
+        - LICENSE
+        - lib/**/*.js
+        - '!lib/**/*.test.js'
+        - prebuilds/darwin-arm64/**
+dmg:
+  artifactName: AI-Code-Lab-${version}-${arch}.${ext}
+nsis:
+  artifactName: AI-Code-Lab-Setup-${version}.${ext}
+  oneClick: true
+  perMachine: false
+  allowElevation: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: AI Code Lab
+  installerIcon: build/icon.ico
+  uninstallerIcon: build/icon.ico
+# MSI: как NSIS — для текущего пользователя, без администратора, с ярлыками.
+# Папка та же (%LOCALAPPDATA%\Programs\ai-code-lab): поверх NSIS-установки не ставить — сначала удалить её.
+# UpgradeCode electron-builder выводит из appId — следующая MSI обновит эту.
+msi:
+  artifactName: AI-Code-Lab-${version}.${ext}
+  oneClick: true
+  perMachine: false
+  createDesktopShortcut: always
+  createStartMenuShortcut: true
+  shortcutName: AI Code Lab
+toolsets:
+  winCodeSign: 1.1.0

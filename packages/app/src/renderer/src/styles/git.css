@@ -1,0 +1,337 @@
+/* Панель Git и вкладка истории */
+
+.activity-item {
+  position: relative;
+}
+.activity-badge {
+  position: absolute;
+  right: 1px;
+  top: 2px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--radius-lg);
+  font-size: calc(9 * var(--fs-unit));
+  line-height: 16px;
+  font-weight: 600;
+  text-align: center;
+  color: var(--c-badge-fg);
+  background: var(--c-badge-bg);
+}
+
+.git-repos {
+  flex: 1;
+  min-height: 0;
+}
+.git-repo-head {
+  height: 24px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 4px;
+  cursor: pointer;
+  border-top: 1px solid var(--c-border);
+}
+.git-repo-head:hover {
+  background: var(--c-list-hover);
+}
+.git-repo-name {
+  font-weight: 600;
+}
+.git-repo-head .badge,
+.git-group-head .badge {
+  margin-left: auto;
+}
+.git-repo-body {
+  padding-bottom: 6px;
+}
+.git-toolbar {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px 2px 12px;
+}
+.git-toolbar .icon-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.git-branch {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.git-op {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px;
+}
+.git-op.error {
+  color: var(--c-error);
+}
+.git-op.warning {
+  color: var(--c-warning);
+}
+.git-commit {
+  padding: 4px 12px 6px;
+}
+/* единая форма коммита наверху панели — для активного репозитория */
+.git-commit-pane {
+  flex: none;
+  border-bottom: 1px solid var(--c-border);
+  padding-top: 4px;
+}
+.git-active-repo {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: calc(100% - 16px);
+  margin: 0 8px;
+  padding: 3px 6px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+  min-width: 0;
+}
+.git-active-repo:hover {
+  background: var(--c-list-hover);
+}
+.git-active-repo > .codicon-chevron-down {
+  margin-left: auto;
+  flex: none;
+}
+/* репозиторий, в который уйдёт коммит */
+.git-repo.active > .git-repo-head {
+  background: var(--c-list-inactive);
+  box-shadow: inset 2px 0 0 var(--c-accent);
+}
+.git-message {
+  width: 100%;
+  box-sizing: border-box;
+  resize: vertical;
+  font: inherit;
+  line-height: 1.4;
+}
+.git-commit-row {
+  display: flex;
+  gap: 4px;
+  margin-top: 4px;
+}
+.git-commit-btn {
+  flex: 1;
+  justify-content: center;
+}
+.git-group-head {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px 0 8px;
+  cursor: pointer;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.git-group-head:hover {
+  background: var(--c-list-hover);
+}
+.git-group-actions {
+  display: none;
+  gap: 2px;
+}
+.git-group-head:hover .git-group-actions {
+  display: flex;
+}
+.git-row {
+  padding-left: 22px;
+}
+.git-name {
+  flex: none;
+  max-width: 60%;
+}
+.git-name.struck {
+  text-decoration: line-through;
+}
+.git-dir {
+  flex: 1;
+  min-width: 0;
+}
+.git-row .row-action {
+  margin-left: 0;
+}
+.git-row .row-action:first-of-type {
+  margin-left: auto;
+}
+.git-letter {
+  flex: none;
+  width: 14px;
+  text-align: center;
+  font-weight: 600;
+  font-size: var(--fs-sm);
+}
+.git-letter.modified {
+  color: var(--c-warning);
+}
+.git-letter.added {
+  color: var(--c-success);
+}
+.git-letter.deleted,
+.git-letter.conflict {
+  color: var(--c-error);
+}
+.git-letter.renamed {
+  color: var(--c-info, var(--c-accent));
+}
+
+/* история */
+.git-log {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.git-log-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--c-border);
+}
+.git-log-list {
+  flex: 1;
+  min-height: 0;
+}
+.git-log-row {
+  height: 26px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.git-log-row:hover {
+  background: var(--c-list-hover);
+}
+.git-log-row.active {
+  background: var(--c-list-active);
+  color: var(--c-list-active-fg);
+}
+.git-graph {
+  flex: none;
+}
+.git-log-subject {
+  flex: 1;
+  min-width: 0;
+}
+.git-log-author {
+  width: 140px;
+  flex: none;
+}
+.git-log-date {
+  width: 110px;
+  flex: none;
+}
+.git-log-hash {
+  width: 60px;
+  flex: none;
+  font-family: var(--font-mono);
+}
+.git-ref {
+  display: inline-block;
+  margin-right: 6px;
+  padding: 0 6px;
+  border-radius: 9px;
+  font-size: var(--fs-xs);
+  border: 1px solid var(--c-widget-border);
+}
+.git-ref.head {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+.git-ref.remote {
+  color: var(--c-fg-muted);
+}
+.git-ref.tag {
+  border-color: var(--c-warning);
+}
+.git-log-detail {
+  flex: none;
+  max-height: 40%;
+  border-top: 1px solid var(--c-border);
+}
+.git-log-detail-head {
+  padding: 8px 12px 4px;
+}
+
+/* метка «внешний»: удалённый репозиторий на сервере (GitLab, GitHub, git по сети) */
+.git-external {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  max-width: 45%;
+  min-width: 0;
+  white-space: nowrap;
+}
+.git-external .codicon {
+  font-size: 12px;
+}
+.git-toolbar .git-external {
+  max-width: 50%;
+}
+.git-external {
+  cursor: pointer;
+}
+.git-external.linked {
+  background: color-mix(in srgb, var(--c-accent) 22%, var(--c-badge-bg));
+}
+
+/* поиск, порядок и фильтр списка репозиториев (git/repoFilter.ts) */
+.git-filter {
+  padding-top: 4px;
+  border-top: 1px solid var(--c-border);
+}
+.git-filter .filter-box .icon-btn {
+  padding: 0;
+  height: 18px;
+}
+/* порядок «по источнику»: заголовок группы — локальные или сервер */
+.git-source-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 8px 2px 8px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--c-fg-muted);
+}
+/* в узкой панели сжимается сначала ветка, затем метка сервера, имя репозитория — последним */
+.git-repo-head .git-repo-name {
+  flex: 0 0.01 auto;
+  min-width: 2em;
+}
+.git-repo-head .git-repo-name + .muted {
+  flex: 0 100 auto;
+}
+.git-repo-head .git-external {
+  flex: 0 10 auto;
+}
+/* порядок «по последнему изменению»: когда менялся репозиторий */
+.git-when {
+  margin-left: auto;
+  flex: none;
+  white-space: nowrap;
+}
+.git-when ~ .badge {
+  margin-left: 4px;
+}

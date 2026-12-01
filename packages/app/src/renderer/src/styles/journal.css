@@ -1,0 +1,384 @@
+/*
+ * Стиль «Лабжурнал» (data-style="journal" на <html>): история и транскрипты как журнал опытов.
+ * Светлая — миллиметровка: бумага, чернила, графит, синие чернила для действий; тёмная — цианотипия:
+ * прусская синь, мел, жёлтый карандаш. Цвета — токены --c-* из theme/themes.ts.
+ *
+ * Смелость — в одном месте: лента чата и транскрипта — страница журнала. Слева линия полей, у поля —
+ * записи пользователя (шрифтом интерфейса), ответы — книжным шрифтом, «ход мыслей» — заметки курсивом,
+ * карточки инструментов — строки журнала без коробок. Остальное тихо: плоско, без теней (кроме всплывающих
+ * листов), скругления 3 px, подписи строчными, значки файлов — графитом, сетка миллиметровки — только в оболочке.
+ * Шрифты (из @fontsource-variable, без сети): Literata — проза и заголовки, Commissioner — интерфейс,
+ * Victor Mono — код (рукописный курсив комментариев).
+ */
+
+:root[data-style='journal'] {
+  --font-ui: 'Commissioner Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-prose: 'Literata Variable', Georgia, serif;
+  --font-mono: 'Victor Mono Variable', 'Cascadia Code', Consolas, monospace;
+  /* линия полей: только лента; текстом — более тёмный тон того же карандаша */
+  --j-margin: #d0596a;
+  --j-margin-ink: #a63a4f;
+  --j-grid: #dde6ec;
+  --j-rule: rgba(27, 42, 74, 0.16);
+  --j-mark: rgba(208, 89, 106, 0.22);
+  --j-focus: #1f4e9a;
+  /* лента: поле 56 px, линия полей на 40 px */
+  --j-gutter: 56px;
+  --j-line: 40px;
+  accent-color: var(--c-accent);
+}
+:root[data-style='journal'][data-theme='dark'] {
+  --j-margin: #e07a80;
+  --j-margin-ink: #f0a0a6;
+  --j-grid: rgba(230, 238, 246, 0.07);
+  --j-rule: rgba(201, 215, 229, 0.18);
+  --j-mark: rgba(224, 122, 128, 0.34);
+  --j-focus: #f4d27a;
+}
+
+/* --- оболочка: миллиметровка — в основной боковой панели и на пустом листе; панель «Агент» с данными — чистая --- */
+:root[data-style='journal'] .sidebar:not(.secondary),
+:root[data-style='journal'] .watermark {
+  background-image: linear-gradient(var(--j-grid) 1px, transparent 1px), linear-gradient(90deg, var(--j-grid) 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+
+/* подписи — строчными, без разрядки: это заголовки разделов, а не штампы */
+:root[data-style='journal'] .sidebar-title,
+:root[data-style='journal'] .section-header,
+:root[data-style='journal'] .panel-tab,
+:root[data-style='journal'] .toc-head,
+:root[data-style='journal'] .facet-title,
+:root[data-style='journal'] .date-bucket,
+:root[data-style='journal'] .tree-row.root {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+:root[data-style='journal'] .sidebar-title {
+  font-family: var(--font-prose);
+  font-size: calc(14 * var(--fs-unit));
+  color: var(--c-fg);
+}
+:root[data-style='journal'] .sidebar-title {
+  text-transform: none;
+}
+:root[data-style='journal'] .panel-tab.active {
+  border-bottom: 2px solid var(--c-accent);
+}
+
+/* значки типов файлов — графитом: цветные значки на бумаге — лишний шум */
+:root[data-style='journal'] .codicon[style*='color'] {
+  color: var(--c-fg-muted) !important;
+}
+
+/* --- лента: страница журнала --- */
+:root[data-style='journal'] .chat-feed {
+  padding-left: var(--j-gutter);
+}
+:root[data-style='journal'] .chat-feed,
+:root[data-style='journal'] .transcript-scroll {
+  background-image: linear-gradient(90deg, transparent calc(var(--j-line) - 1px), var(--j-margin) calc(var(--j-line) - 1px), var(--j-margin) var(--j-line), transparent var(--j-line));
+}
+:root[data-style='journal'] .transcript-row {
+  left: var(--j-gutter);
+}
+/* запись пользователя — у поля, без «пузыря»; точка на линии полей отмечает начало записи */
+:root[data-style='journal'] .chat-prompt {
+  position: relative;
+  background: transparent;
+  border-radius: 0;
+  padding: 2px 0;
+  font-weight: 500;
+}
+:root[data-style='journal'] .chat-prompt::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--j-line) - var(--j-gutter) - 5px);
+  top: 0.62em;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--j-margin);
+}
+:root[data-style='journal'] .chat-prompt.queued {
+  border: none;
+  opacity: 0.6;
+}
+:root[data-style='journal'] .chat-prompt.queued::before {
+  background: transparent;
+  border: 1.5px solid var(--j-margin);
+}
+
+/* ответы — книжным шрифтом, с воздухом для засечек */
+:root[data-style='journal'] .markdown-body,
+:root[data-style='journal'] .chat-md.markdown-body {
+  font-family: var(--font-prose);
+  font-size: var(--fs-lg);
+  line-height: 1.62;
+}
+:root[data-style='journal'] .markdown-body h1,
+:root[data-style='journal'] .markdown-body h2,
+:root[data-style='journal'] .markdown-body h3 {
+  font-family: var(--font-prose);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-style='journal'] .markdown-body h1,
+:root[data-style='journal'] .markdown-body h2 {
+  border-bottom-color: var(--j-rule);
+}
+:root[data-style='journal'] code,
+:root[data-style='journal'] .markdown-body code {
+  font-size: 0.84em;
+}
+:root[data-style='journal'] .markdown-body pre {
+  border-radius: 3px;
+  border-left: 2px solid var(--j-rule);
+}
+:root[data-style='journal'] .markdown-body .code-run-bar {
+  border-left: 2px solid var(--j-rule);
+  border-radius: 3px 3px 0 0;
+}
+:root[data-style='journal'] .markdown-body a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+:root[data-style='journal'] .markdown-body blockquote {
+  border-left-color: var(--j-margin);
+  font-style: italic;
+}
+
+/* «ход мыслей» — заметки на полях курсивом */
+:root[data-style='journal'] .thinking {
+  font-family: var(--font-prose);
+  font-style: italic;
+  font-size: calc(13.5 * var(--fs-unit));
+}
+:root[data-style='journal'] .thinking-text {
+  border-left-color: var(--j-rule);
+}
+
+/* карточки инструментов — строки журнала: без коробки, волосяная линия снизу */
+:root[data-style='journal'] .tool-card {
+  border: none;
+  border-bottom: 1px dashed var(--j-rule);
+  border-radius: 0;
+  background: transparent;
+}
+:root[data-style='journal'] .tool-card.running {
+  border-bottom: 1px solid var(--c-accent);
+}
+:root[data-style='journal'] .tool-card.error {
+  border-bottom: 1px solid var(--c-error);
+}
+:root[data-style='journal'] .tool-head {
+  padding: 3px 0;
+}
+:root[data-style='journal'] .tool-body {
+  border-top: none;
+  padding: 2px 0 8px 20px;
+}
+:root[data-style='journal'] .tool-cmd,
+:root[data-style='journal'] .tool-output,
+:root[data-style='journal'] .tool-input,
+:root[data-style='journal'] .diff-view {
+  border-radius: 2px;
+}
+:root[data-style='journal'] .tool-card.agent > .tool-head .tool-title {
+  color: var(--c-link);
+}
+/* ссылки в ленте чата — тихая сноска, а не ссылка моноширинным */
+:root[data-style='journal'] .chat-feed .link-inline {
+  font-family: var(--font-ui);
+  font-size: calc(11.5 * var(--fs-unit));
+  color: var(--c-fg-muted);
+}
+:root[data-style='journal'] .chat-feed .link-inline:hover {
+  color: var(--c-link);
+}
+
+/* разрешения, вопросы, план — вклеенные листки: тонкая рамка, без заливки */
+:root[data-style='journal'] .interaction {
+  border-radius: 3px;
+  border-width: 1px;
+  background: var(--c-bg);
+}
+:root[data-style='journal'] .interaction.permission {
+  border-left: 3px solid var(--c-warning);
+}
+:root[data-style='journal'] .option,
+:root[data-style='journal'] .option-preview,
+:root[data-style='journal'] .plan-body,
+:root[data-style='journal'] .chat-summary,
+:root[data-style='journal'] .chat-notice {
+  border-radius: 3px;
+}
+:root[data-style='journal'] .chat-summary {
+  background: transparent;
+  border-style: dashed;
+}
+
+/* ввод — строка для записи */
+:root[data-style='journal'] .composer {
+  border-radius: 3px;
+  margin-left: var(--j-gutter);
+}
+:root[data-style='journal'] .composer-input {
+  font-size: calc(14 * var(--fs-unit));
+}
+:root[data-style='journal'] .chat-todos {
+  padding-left: var(--j-gutter);
+}
+
+/* --- заголовки документов — книжным шрифтом --- */
+:root[data-style='journal'] .welcome h1,
+:root[data-style='journal'] .settings-inner h1,
+:root[data-style='journal'] .skills-top h1,
+:root[data-style='journal'] .transcript-title,
+:root[data-style='journal'] .chat-empty h2 {
+  font-family: var(--font-prose);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-style='journal'] .welcome h2,
+:root[data-style='journal'] .settings-inner h2 {
+  font-family: var(--font-prose);
+  font-weight: 600;
+  font-size: calc(16 * var(--fs-unit));
+}
+:root[data-style='journal'] .settings-inner h2 {
+  border-bottom-color: var(--j-rule);
+}
+:root[data-style='journal'] .transcript-title {
+  font-size: calc(17 * var(--fs-unit));
+}
+
+/* --- маскот: в светлой — карандашный оттиск на бумаге, в тёмной — белый силуэт, как на цианотипии --- */
+:root[data-style='journal'] .watermark-logo,
+:root[data-style='journal'] .chat-empty-logo {
+  filter: grayscale(1) contrast(1.15);
+  mix-blend-mode: multiply;
+  opacity: 0.32;
+}
+:root[data-style='journal'][data-theme='dark'] .watermark-logo,
+:root[data-style='journal'][data-theme='dark'] .chat-empty-logo {
+  filter: grayscale(1) invert(1) brightness(1.15);
+  mix-blend-mode: screen;
+  opacity: 0.85;
+}
+:root[data-style='journal'][data-theme='dark'] .watermark-logo {
+  opacity: 0.4;
+}
+
+/* --- кнопки, поля, вкладки: плоско, скругление 3 px --- */
+:root[data-style='journal'] .btn,
+:root[data-style='journal'] .input,
+:root[data-style='journal'] .select,
+:root[data-style='journal'] .chip-btn,
+:root[data-style='journal'] .search-input-wrap,
+:root[data-style='journal'] .git-message,
+:root[data-style='journal'] .tree-input,
+:root[data-style='journal'] .command-center {
+  border-radius: 3px;
+}
+:root[data-style='journal'] .btn {
+  font-weight: 500;
+}
+:root[data-style='journal'] button:focus-visible,
+:root[data-style='journal'] a:focus-visible,
+:root[data-style='journal'] summary:focus-visible,
+:root[data-style='journal'] select:focus-visible {
+  outline: 2px solid var(--j-focus);
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+:root[data-style='journal'] .input:focus,
+:root[data-style='journal'] .select:focus {
+  outline: none;
+  border-color: var(--c-accent);
+  box-shadow: inset 0 -1px 0 var(--c-accent);
+}
+:root[data-style='journal'] .dockview-theme-efpat .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab {
+  box-shadow: inset 0 -2px 0 var(--c-accent);
+}
+:root[data-style='journal'] .dockview-theme-efpat .dv-tab {
+  border-right-color: var(--j-rule);
+}
+
+/* всплывающие листы: тонкая рамка и лёгкая тень — единственные тени стиля */
+:root[data-style='journal'] .quick-input,
+:root[data-style='journal'] .dialog,
+:root[data-style='journal'] .menu-dropdown,
+:root[data-style='journal'] .context-menu,
+:root[data-style='journal'] .toast,
+:root[data-style='journal'] .slash-menu,
+:root[data-style='journal'] .editor-toolbar {
+  border-radius: 4px;
+  box-shadow: 0 6px 18px var(--c-shadow);
+}
+:root[data-style='journal'] .qi-row,
+:root[data-style='journal'] .menu-item {
+  border-radius: 2px;
+}
+
+/* --- значки и метки: маркер поиска и звезда — красным карандашом --- */
+:root[data-style='journal'] mark,
+:root[data-style='journal'] .snippet mark {
+  background: var(--j-mark);
+}
+:root[data-style='journal'] .preview-focus,
+:root[data-style='journal'] .transcript-row.flash > :not(.row-actions) {
+  outline-color: var(--j-margin);
+}
+:root[data-style='journal'] .starred {
+  color: var(--j-margin-ink);
+}
+:root[data-style='journal'] .kind-badge.k-plan {
+  border-color: var(--j-margin-ink);
+  color: var(--j-margin-ink);
+}
+:root[data-style='journal'] .badge,
+:root[data-style='journal'] .chip,
+:root[data-style='journal'] .kind-badge,
+:root[data-style='journal'] .skill-badge {
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-style='journal'] .tool-card,
+:root[data-style='journal'] .skill-card,
+:root[data-style='journal'] .acc-card,
+:root[data-style='journal'] .acc-add {
+  box-shadow: none;
+}
+:root[data-style='journal'] .skill-card,
+:root[data-style='journal'] .acc-card,
+:root[data-style='journal'] .acc-add {
+  border-radius: 3px;
+}
+
+/* таблицы — линованные строки без вертикалей */
+:root[data-style='journal'] .markdown-body th,
+:root[data-style='journal'] .markdown-body td,
+:root[data-style='journal'] .kb-table th,
+:root[data-style='journal'] .kb-table td {
+  border: none;
+  border-bottom: 1px solid var(--j-rule);
+}
+:root[data-style='journal'] .markdown-body th {
+  background: transparent;
+  font-family: var(--font-ui);
+  font-size: calc(12.5 * var(--fs-unit));
+}
+
+/* числа — табличными цифрами */
+:root[data-style='journal'] .status-item,
+:root[data-style='journal'] .facet-count,
+:root[data-style='journal'] .activity-badge,
+:root[data-style='journal'] .toc-time,
+:root[data-style='journal'] .hit-time,
+:root[data-style='journal'] .git-log-date {
+  font-variant-numeric: tabular-nums;
+}

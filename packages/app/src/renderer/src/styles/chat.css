@@ -1,0 +1,1311 @@
+/* Вкладка чата: шапка, лента, карточки инструментов и взаимодействий, ввод. */
+
+.chat {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg);
+  /* лента и ввод — на всю ширину вкладки, от левого края */
+  --chat-gutter: 16px;
+}
+/* шапка: в узкой вкладке элементы переносятся на вторую строку целиком — слова в списках не обрезаются */
+.chat-header {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 6px;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--c-border);
+  min-width: 0;
+}
+.chat-header .select.small {
+  flex: none;
+}
+/* аккаунт и папка — единственные длинные подписи: им можно сжаться до многоточия, но не меньше 120 px */
+.chat-header .chip-btn {
+  flex: 0 1 auto;
+  min-width: 120px;
+}
+.chat-header > .muted,
+.chat-header > .chat-state {
+  flex: none;
+  white-space: nowrap;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--c-input-border);
+  background: var(--c-input-bg);
+  color: var(--c-input-fg);
+  border-radius: var(--radius);
+  padding: 2px 8px;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chip-btn:hover {
+  border-color: var(--c-accent);
+}
+.select.small {
+  font-size: var(--fs-sm);
+  padding: 2px 4px;
+}
+.chat-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm);
+}
+.chat-state .codicon-circle-filled {
+  font-size: 8px;
+  color: var(--c-success);
+}
+.chat-state.hibernated .codicon-circle-filled,
+.chat-state.closed .codicon-circle-filled,
+.chat-state.starting .codicon-circle-filled {
+  color: var(--c-fg-muted);
+}
+.chat-state.requires_action {
+  color: var(--c-warning);
+}
+
+/* лента */
+/* лента с оглавлением запросов слева (PromptToc — как у транскрипта) */
+.chat-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.chat-body > .chat-feed {
+  min-width: 0;
+}
+.chat-feed {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  /* кнопка «Спросить ИИ» над выделением — внутри прокрутки, едет вместе с текстом */
+  position: relative;
+  padding: 12px var(--chat-gutter) 24px;
+  user-select: text;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.chat-empty {
+  margin: auto 0;
+  padding: 24px 0;
+}
+.chat-empty-logo {
+  width: 64px;
+  height: 64px;
+  margin: 0 0 12px;
+  background: url('../assets/mascot.png') center / contain no-repeat;
+  opacity: 0.85;
+}
+.chat-empty h2 {
+  font-weight: 400;
+  margin: 0 0 6px;
+}
+.chat-prompt {
+  align-self: flex-start;
+  max-width: 100%;
+  background: var(--c-list-inactive);
+  border-radius: 10px 10px 10px 2px;
+  padding: 8px 12px;
+}
+.chat-prompt.queued {
+  opacity: 0.7;
+  border: 1px dashed var(--c-border);
+}
+/* кнопка в шапке чата во включённом состоянии (своя инструкция задана) */
+.chip-btn.on {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+/* текст в окне askText (multiline) */
+textarea.dialog-input {
+  width: 100%;
+  resize: vertical;
+  min-height: 6em;
+  font-family: var(--font-ui);
+}
+/* карточка задачи Jira рядом с чатом (jira/JiraIssueEditor.tsx) */
+.jira-card {
+  height: 100%;
+  padding: 12px 16px 24px;
+  font-size: var(--fs-md);
+}
+.jira-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--c-border);
+  margin-bottom: 8px;
+}
+.jira-title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+}
+.jira-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 4px;
+}
+.jira-section {
+  padding: 8px 0;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);
+}
+.jira-section-title {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+.jira-pick {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.jira-text {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  margin: 4px 0 0 22px;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+.jira-comment {
+  padding: 6px 0;
+}
+.jira-list {
+  margin: 4px 0 0 22px;
+  padding-left: 16px;
+}
+/* отложенное сообщение — полоса над полем ввода; просроченное (приложение было закрыто) — предупреждением */
+.chat-scheduled {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 12px 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--c-info) 10%, var(--c-bg));
+  font-size: var(--fs-sm);
+  min-width: 0;
+}
+.chat-scheduled.overdue {
+  background: color-mix(in srgb, var(--c-warning) 14%, var(--c-bg));
+}
+.chat-scheduled .ellipsis {
+  flex: 1;
+  min-width: 0;
+}
+/* чат отдан Remote Control: полоса над полем ввода (писать здесь нельзя, пока терминал жив) */
+.chat-remote {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 0 12px 6px;
+  padding: 4px 10px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--c-accent) 12%, var(--c-bg));
+  font-size: var(--fs-sm);
+}
+.chat-remote > span {
+  flex: 1;
+  min-width: 200px;
+}
+/* кнопки под ошибкой в ленте («Продолжить после сброса») */
+.chat-notice-actions {
+  margin-top: 6px;
+  display: flex;
+  gap: 6px;
+}
+/* действия запроса (откат к нему): всплывают в правом верхнем углу при наведении, вёрстку пузыря не меняют */
+.chat-prompt {
+  position: relative;
+}
+.prompt-actions {
+  position: absolute;
+  top: -12px;
+  right: 6px;
+  z-index: 1;
+  display: flex;
+  gap: 2px;
+  padding: 1px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: var(--c-bg);
+  opacity: 0;
+  pointer-events: none;
+}
+.chat-prompt:hover .prompt-actions,
+.prompt-actions:focus-within {
+  opacity: 1;
+  pointer-events: auto;
+}
+.prompt-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.chat-prompt img {
+  max-height: 120px;
+  border-radius: var(--radius);
+  margin-top: 6px;
+}
+.chat-md.markdown-body {
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  font-size: calc(13.5 * var(--fs-unit));
+}
+.chat-md.markdown-body > :first-child {
+  margin-top: 0;
+}
+.chat-md.markdown-body > :last-child {
+  margin-bottom: 0;
+}
+.thinking {
+  color: var(--c-fg-muted);
+  font-size: calc(12.5 * var(--fs-unit));
+}
+.thinking summary {
+  cursor: pointer;
+  user-select: none;
+}
+.thinking-text {
+  white-space: pre-wrap;
+  padding: 4px 0 4px 12px;
+  border-left: 2px solid var(--c-border);
+  margin: 4px 0 0 6px;
+}
+
+/* карточки инструментов */
+.tool-card {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-widget-bg);
+  font-size: calc(12.5 * var(--fs-unit));
+  min-width: 0;
+}
+.tool-card.error {
+  border-color: color-mix(in srgb, var(--c-error) 50%, var(--c-border));
+}
+.tool-card.running {
+  border-color: color-mix(in srgb, var(--c-accent) 50%, var(--c-border));
+}
+.tool-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  cursor: pointer;
+  user-select: none;
+  min-width: 0;
+}
+.tool-head .codicon {
+  font-size: 14px;
+  flex: none;
+}
+.tool-chevron {
+  color: var(--c-fg-muted);
+}
+.tool-title {
+  font-weight: 600;
+  white-space: nowrap;
+  flex: none;
+}
+.tool-summary {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--c-fg-muted);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.tool-stats {
+  flex: none;
+  font-family: var(--font-mono);
+  font-size: calc(11.5 * var(--fs-unit));
+}
+/* значки действий в шапке карточки (транскрипт): показать полностью, транскрипт субагента */
+.tool-actions {
+  flex: none;
+  display: inline-flex;
+  gap: 2px;
+  margin-left: auto;
+}
+.tool-actions .icon-btn {
+  width: 22px;
+  height: 20px;
+}
+.tool-stats .add {
+  color: var(--c-success);
+}
+.tool-stats .del {
+  color: var(--c-error);
+  margin-left: 4px;
+}
+.tool-state.done {
+  color: var(--c-success);
+}
+.tool-state.error {
+  color: var(--c-error);
+}
+.tool-state.stopped {
+  color: var(--c-fg-muted);
+}
+.tool-body {
+  border-top: 1px solid var(--c-border);
+  padding: 6px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.tool-cmd,
+.tool-output,
+.tool-input {
+  margin: 0;
+  padding: 6px 8px;
+  border-radius: var(--radius);
+  background: var(--c-code-bg);
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 360px;
+  overflow: auto;
+}
+.tool-cmd {
+  color: var(--c-link);
+}
+.link-inline {
+  border: none;
+  background: none;
+  color: var(--c-link);
+  padding: 0;
+  cursor: pointer;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  word-break: break-all;
+}
+.link-inline:hover {
+  text-decoration: underline;
+}
+
+/* дифф */
+.diff-view {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  border-radius: var(--radius);
+  overflow: auto;
+  max-height: 420px;
+  background: var(--c-code-bg);
+}
+.diff-line {
+  display: grid;
+  grid-template-columns: 40px 40px 16px 1fr;
+}
+.diff-no {
+  color: var(--c-fg-muted);
+  text-align: right;
+  padding-right: 6px;
+  opacity: 0.7;
+  user-select: none;
+}
+.diff-sign {
+  user-select: none;
+  text-align: center;
+}
+.diff-text {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.diff-line.add {
+  background: color-mix(in srgb, var(--c-success) 18%, transparent);
+}
+.diff-line.del {
+  background: color-mix(in srgb, var(--c-error) 18%, transparent);
+}
+.diff-line.gap {
+  color: var(--c-fg-muted);
+  background: color-mix(in srgb, var(--c-fg-muted) 8%, transparent);
+}
+/* комментарий к строке диффа запроса: кнопка поверх номера (вне сетки строки), видна при наведении и фокусе */
+.diff-line.commentable {
+  position: relative;
+}
+.diff-comment {
+  position: absolute;
+  /* номера строк (.diff-no) закреплены при прокрутке и лежат выше обычного потока — кнопка над ними */
+  z-index: 2;
+  left: 2px;
+  top: 0;
+  height: 100%;
+  padding: 0 3px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: var(--c-accent);
+  color: var(--c-on-status);
+  cursor: pointer;
+  opacity: 0;
+}
+.diff-line.commentable:hover .diff-comment,
+.diff-comment:focus-visible {
+  opacity: 1;
+}
+
+/* субагенты и задачи */
+.tool-card.agent > .tool-head .tool-title {
+  color: var(--c-accent);
+}
+.agent-prompt {
+  white-space: pre-wrap;
+  max-height: 120px;
+  overflow: auto;
+  color: var(--c-fg-muted);
+}
+.agent-children {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-left: 8px;
+  border-left: 2px solid var(--c-border);
+}
+.agent-summary {
+  font-style: italic;
+}
+.todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.todo {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  padding: 2px 0;
+}
+.todo .codicon {
+  font-size: 14px;
+  margin-top: 1px;
+  flex: none;
+}
+.todo.completed {
+  color: var(--c-fg-muted);
+  text-decoration: line-through;
+}
+.todo.completed .codicon {
+  color: var(--c-success);
+}
+.todo.in_progress {
+  font-weight: 600;
+}
+.todo.in_progress .codicon {
+  color: var(--c-accent);
+}
+
+/* служебные строки */
+.chat-notice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: calc(12.5 * var(--fs-unit));
+  padding: 6px 10px;
+  border-radius: var(--radius-md);
+  background: var(--c-widget-bg);
+}
+.chat-notice.warning {
+  color: var(--c-warning);
+}
+/* кнопка под предупреждением («Доверять папке…»): не сжимается длинным текстом */
+.chat-notice-action {
+  flex: none;
+  margin-left: auto;
+}
+.chat-notice-done {
+  flex: none;
+  color: var(--c-fg-muted);
+}
+.chat-notice.error {
+  color: var(--c-error);
+  background: color-mix(in srgb, var(--c-error) 10%, var(--c-bg));
+  white-space: pre-wrap;
+}
+.chat-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--c-fg-muted);
+  font-size: var(--fs-sm);
+}
+.chat-divider::before,
+.chat-divider::after {
+  content: '';
+  flex: 1;
+  border-top: 1px dashed var(--c-border);
+}
+.chat-turn {
+  text-align: right;
+  font-size: calc(11.5 * var(--fs-unit));
+  color: var(--c-fg-muted);
+}
+.chat-working {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* --- зверьки, пока ИИ работает (Critters.tsx): ноги в противофазе, туловище, хвост; дорожка — проход слева направо --- */
+.critter {
+  display: inline-block;
+  flex: none;
+  color: var(--c-fg);
+  line-height: 0;
+}
+.critter svg {
+  display: block;
+  width: 34px;
+  height: 20px;
+  overflow: visible;
+}
+.critter.small svg {
+  width: 26px;
+  height: 16px;
+}
+.critter .o {
+  stroke: currentColor;
+  stroke-opacity: 0.3;
+  stroke-width: 0.6;
+}
+.critter .bd,
+.critter .lg,
+.critter .tl,
+.critter .fl {
+  transform-box: fill-box;
+}
+.critter .lg {
+  transform-origin: 50% 0;
+  animation: critter-leg var(--gait) ease-in-out infinite alternate;
+}
+.critter .lg.b {
+  animation-delay: calc(var(--gait) * -1);
+}
+.critter .bd {
+  animation: critter-bob var(--gait) ease-in-out infinite alternate;
+}
+.critter .tl {
+  transform-origin: 100% 100%;
+  animation: critter-wag calc(var(--gait) * 2) ease-in-out infinite alternate;
+}
+.critter .dirt {
+  animation: critter-dirt calc(var(--gait) * 3) ease-out infinite;
+}
+.critter .dirt.d2 {
+  animation-delay: calc(var(--gait) * -1.5);
+}
+/* заяц — прыжками, пингвин — вперевалку */
+.critter.hop .bd {
+  animation: critter-hop calc(var(--gait) * 2) ease-in-out infinite;
+}
+.critter.waddle .bd {
+  transform-origin: 50% 100%;
+  animation: critter-waddle var(--gait) ease-in-out infinite alternate;
+}
+.critter.waddle .fl {
+  transform-origin: 50% 0;
+  animation: critter-flap var(--gait) ease-in-out infinite alternate;
+}
+.critter.idle .bd,
+.critter.idle .lg,
+.critter.idle .tl,
+.critter.idle .fl,
+.critter.idle .dirt {
+  animation: none;
+}
+.critter.idle .dirt {
+  opacity: 0;
+}
+.critter-track {
+  position: relative;
+  flex: none;
+  width: 150px;
+  height: 22px;
+  overflow: hidden;
+  border-bottom: 1px dashed color-mix(in srgb, var(--c-fg-muted) 45%, transparent);
+}
+.critter-lane {
+  position: absolute;
+  inset: 0;
+  animation: critter-cross var(--cross) linear infinite;
+}
+.critter-lane .critter {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+}
+/* ждёт ответа — сидит посреди дорожки */
+.critter-track.idle .critter-lane {
+  animation: none;
+  transform: translateX(58px);
+}
+.thinking summary .critter {
+  vertical-align: middle;
+  margin-right: 2px;
+}
+@keyframes critter-cross {
+  from {
+    transform: translateX(-36px);
+  }
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes critter-leg {
+  from {
+    transform: rotate(32deg);
+  }
+  to {
+    transform: rotate(-32deg);
+  }
+}
+@keyframes critter-bob {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(-0.8px);
+  }
+}
+@keyframes critter-wag {
+  from {
+    transform: rotate(-8deg);
+  }
+  to {
+    transform: rotate(10deg);
+  }
+}
+@keyframes critter-hop {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+@keyframes critter-waddle {
+  from {
+    transform: rotate(-9deg);
+  }
+  to {
+    transform: rotate(9deg);
+  }
+}
+@keyframes critter-flap {
+  from {
+    transform: rotate(-14deg);
+  }
+  to {
+    transform: rotate(18deg);
+  }
+}
+@keyframes critter-dirt {
+  0% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-5px, -4px);
+    opacity: 0;
+  }
+}
+/* «Уменьшить движение» в Windows: зверёк стоит на дорожке (общее правило иначе оставило бы его за правым краем) */
+@media (prefers-reduced-motion: reduce) {
+  .critter-lane {
+    animation-name: none !important;
+    transform: translateX(58px);
+  }
+  .critter .bd,
+  .critter .lg,
+  .critter .tl,
+  .critter .fl,
+  .critter .dirt {
+    animation-name: none !important;
+  }
+}
+
+/* разрешения, вопросы, план */
+.interaction {
+  border: 1px solid var(--c-accent);
+  border-radius: var(--radius-lg);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: color-mix(in srgb, var(--c-accent) 6%, var(--c-bg));
+}
+.interaction.permission {
+  border-color: var(--c-warning);
+  background: color-mix(in srgb, var(--c-warning) 6%, var(--c-bg));
+}
+.interaction-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-weight: 600;
+}
+.interaction-row {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.interaction-col {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.interaction:focus {
+  outline: none;
+}
+.interaction:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -2px;
+}
+.interaction-rules {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.interaction-rules code {
+  word-break: break-all;
+}
+.interaction-done {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-muted);
+  flex-wrap: wrap;
+}
+.interaction-done.answered .codicon,
+.interaction-done.allowed .codicon,
+.interaction-done.approved .codicon {
+  color: var(--c-success);
+}
+.interaction-done.denied .codicon {
+  color: var(--c-error);
+}
+.chip {
+  font-size: var(--fs-xs);
+  font-weight: 400;
+  padding: 1px 6px;
+  border-radius: var(--radius-xl);
+  background: var(--c-badge-bg);
+  color: var(--c-badge-fg);
+}
+.options {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.option {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  text-align: left;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-bg);
+  color: var(--c-fg);
+  padding: 6px 8px;
+  cursor: pointer;
+  font: inherit;
+}
+.option:hover {
+  border-color: var(--c-accent);
+}
+.option.on {
+  border-color: var(--c-accent);
+  background: color-mix(in srgb, var(--c-accent) 12%, var(--c-bg));
+}
+.option-preview {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  padding: 8px;
+  max-height: 260px;
+  overflow: auto;
+  background: var(--c-bg);
+}
+.plan-body {
+  max-height: 480px;
+  overflow: auto;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  padding: 8px 12px;
+  background: var(--c-bg);
+}
+
+/* задачи под лентой */
+.chat-todos {
+  flex: none;
+  border-top: 1px solid var(--c-border);
+  padding: 4px var(--chat-gutter);
+  max-height: 180px;
+  overflow: auto;
+  font-size: calc(12.5 * var(--fs-unit));
+}
+.chat-todos-head {
+  cursor: pointer;
+  user-select: none;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 0;
+}
+
+/* ввод */
+.composer {
+  flex: none;
+  position: relative;
+  margin: 8px var(--chat-gutter) 12px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-lg);
+  background: var(--c-input-bg);
+}
+/* команда «!», которую запустил пользователь (не агент): тот же цвет, что у поля ввода в режиме «!».
+   [data-style][data-style] — сильнее правил стилей (:root[data-style=…] .tool-card / .composer:focus-within) */
+:root[data-style][data-style] .tool-card.user-bang {
+  border-left: 3px solid var(--c-warning);
+  border-bottom: 1px solid color-mix(in srgb, var(--c-warning) 40%, transparent);
+  background: color-mix(in srgb, var(--c-warning) 8%, var(--c-bg));
+}
+:root[data-style][data-style] .composer.bang,
+:root[data-style][data-style] .composer.bang:focus-within {
+  border-color: var(--c-warning);
+}
+:root[data-style][data-style] .composer.bang:focus-within {
+  box-shadow: 0 0 0 1px var(--c-warning);
+}
+.composer.bang .composer-input {
+  font-family: var(--font-mono);
+}
+.composer:focus-within {
+  border-color: var(--c-accent);
+}
+.composer-input {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  border: none;
+  outline: none;
+  resize: none;
+  background: transparent;
+  color: var(--c-input-fg);
+  padding: 10px 12px 4px;
+  font: inherit;
+  font-size: calc(13.5 * var(--fs-unit));
+  line-height: 1.45;
+  max-height: 320px;
+}
+.composer-input::placeholder {
+  color: var(--c-input-placeholder);
+}
+/* свёрнутое поле (Composer.tsx): две строки без ряда кнопок, пока в поле нет курсора и текста */
+.composer.collapsed .composer-input {
+  min-height: calc(2.9em + 20px);
+  padding-bottom: 10px;
+}
+.composer.collapsed .composer-bar {
+  display: none;
+}
+/* «Стоп» в свёрнутом поле: агент работает, а ряда кнопок нет */
+.composer-stop-mini {
+  position: absolute;
+  right: 8px;
+  bottom: 8px;
+}
+.composer.collapsed.running .composer-input {
+  padding-right: 96px;
+}
+.composer-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 6px 6px;
+}
+.composer-hint {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.composer-bar .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+/* «/» — как значок: тот же размер, что у codicon «@» рядом */
+.composer-slash span {
+  font-family: var(--font-mono, Consolas, monospace);
+  font-weight: 700;
+  font-size: 15px;
+  line-height: 1;
+}
+/* кнопки поля ввода (Настройки → «Чат» → «Кнопки поля ввода»; по умолчанию Handoff и Compact) */
+.composer-quick {
+  flex: none;
+  padding: 1px 8px;
+  font-size: calc(12 * var(--fs-unit));
+}
+.composer-quick .hand-icon {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  vertical-align: -2px;
+}
+.composer-quick .codicon {
+  font-size: 14px;
+}
+.composer-quick:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.composer-quick-edit {
+  opacity: 0.6;
+}
+.composer-quick-edit:hover {
+  opacity: 1;
+}
+/* пирог заполненности контекста: --p — проценты; цвет — по порогам строки состояния */
+@property --p {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 0;
+}
+.ctx-pie {
+  --pie: var(--c-accent);
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  border: 1.5px solid var(--pie);
+  background: conic-gradient(var(--pie) calc(var(--p) * 1%), transparent 0);
+  transition: --p 0.4s;
+}
+.composer-quick.warning .ctx-pie {
+  --pie: var(--c-warning);
+}
+.composer-quick.error .ctx-pie {
+  --pie: var(--c-error);
+}
+.ctx-pie.unknown {
+  border-style: dashed;
+  border-color: var(--c-input-border);
+}
+.slash-row .muted {
+  margin-left: 2px;
+}
+.composer-images {
+  display: flex;
+  gap: 8px;
+  padding: 8px 8px 0;
+  flex-wrap: wrap;
+}
+.composer-image {
+  position: relative;
+}
+.composer-image img {
+  display: block;
+  height: 56px;
+  border-radius: var(--radius);
+  border: 1px solid var(--c-border);
+}
+.composer-image .icon-btn {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--c-widget-bg);
+  border-radius: 50%;
+}
+.slash-menu {
+  position: absolute;
+  bottom: 100%;
+  left: 0;
+  margin-bottom: 4px;
+  min-width: 280px;
+  max-width: 100%;
+  max-height: 280px;
+  overflow: auto;
+  background: var(--c-widget-bg);
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px var(--c-shadow);
+  z-index: 20;
+  padding: 4px;
+}
+.slash-row {
+  padding: 3px 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: calc(12.5 * var(--fs-unit));
+}
+.slash-row.active,
+.slash-row:hover {
+  background: var(--c-list-active);
+  color: var(--c-list-active-fg);
+}
+
+/* панель «Чаты» */
+.view-actions {
+  display: flex;
+  gap: 6px;
+  padding: 8px 12px;
+}
+.view-actions .btn.primary {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+}
+/* «Новый чат» — подпись в одну строку и не обрезается; значки рядом узкие, а если панель совсем узкая, переносятся
+   вторым рядом (раньше подпись переносилась на две строки) */
+.chats-actions {
+  flex-wrap: wrap;
+}
+.chats-actions .btn.primary {
+  flex: 1 0 auto;
+  white-space: nowrap;
+}
+.chats-actions .btn:not(.primary) {
+  flex: none;
+  padding: 4px 7px;
+}
+.list-row.two-line {
+  height: auto;
+  padding-top: 4px;
+  padding-bottom: 4px;
+  line-height: 1.3;
+}
+/* «Хронология» в проводнике: коммиты и сессии ИИ открытого файла; не теснит дерево файлов */
+.list.timeline {
+  max-height: 280px;
+  overflow-y: auto;
+}
+.timeline-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* прошлая переписка продолжаемой сессии — над новыми сообщениями */
+.chat-past {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  padding-bottom: 6px;
+  border-bottom: 1px dashed var(--c-border);
+}
+
+/* вкладка «Кнопки поля ввода» */
+.quick-buttons-editor {
+  height: 100%;
+  user-select: text;
+}
+.qb-inner {
+  padding: 24px 32px 48px;
+  max-width: 920px;
+}
+.qb-inner h1 {
+  font-size: calc(22 * var(--fs-unit));
+  font-weight: 400;
+  margin: 0 0 6px;
+}
+.qb-preview-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 16px;
+  padding: 8px 10px;
+  border: 1px dashed var(--c-border);
+  border-radius: var(--radius-md);
+}
+.qb-chip {
+  cursor: default;
+}
+.qb-card {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  padding: 10px 14px 12px;
+  margin-bottom: 12px;
+}
+.qb-head {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.qb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 0 16px;
+}
+.qb-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 14px;
+  margin: 2px 0 12px;
+}
+.qb-row > span:first-child {
+  font-weight: 600;
+  min-width: 90px;
+}
+.qb-icon-pick {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.qb-icons {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, 32px);
+  gap: 4px;
+  margin: 0 0 12px;
+  padding: 8px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  background: var(--c-bg-alt, transparent);
+}
+.qb-icon {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+.qb-icon:hover {
+  background: var(--c-list-hover);
+}
+.qb-icon.active {
+  border-color: var(--c-accent);
+  background: var(--c-list-active);
+  color: var(--c-list-active-fg);
+}
+.qb-icon .codicon {
+  font-size: 16px;
+}
+.qb-icon .hand-icon {
+  width: 16px;
+  height: 16px;
+}
+.qb-text {
+  width: 100%;
+  resize: vertical;
+}
+.qb-problem {
+  color: var(--c-warning);
+}
+.qb-defaults {
+  margin-top: 16px;
+}
+
+/* «к концу ленты» (editors/chat/ToEndButton.tsx): полупрозрачная стрелка внизу ленты по центру, пока её пролистали вверх */
+.chat-body > .feed-to-end,
+.transcript-body > .feed-to-end {
+  position: absolute;
+  bottom: 12px;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--c-border);
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--c-bg) 75%, transparent);
+  backdrop-filter: blur(4px);
+  color: var(--c-fg);
+  opacity: 0.75;
+  cursor: pointer;
+}
+.chat-body > .feed-to-end:hover,
+.chat-body > .feed-to-end:focus-visible,
+.transcript-body > .feed-to-end:hover,
+.transcript-body > .feed-to-end:focus-visible {
+  opacity: 1;
+}
+
+/* таймер кеша промпта в шапке чата (editors/chat/CacheTimer.tsx) */
+/* плашка в правом верхнем углу ленты (полоса прокрутки — 10 px, плашка правее неё не ложится); ленте сверху — место под
+   плашку, чтобы она не закрывала начало первого сообщения */
+.chat-body > .cache-chip,
+.transcript-body > .cache-chip {
+  position: absolute;
+  top: 6px;
+  right: 16px;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 1px 6px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-sm);
+  background: color-mix(in srgb, var(--c-bg) 90%, transparent);
+  backdrop-filter: blur(4px);
+  color: var(--c-fg-muted);
+  font-size: var(--fs-xs);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.chat-body:has(> .cache-chip) > .chat-feed,
+.transcript-body:has(> .cache-chip) .transcript-scroll {
+  padding-top: 30px;
+}
+.chat-body > .cache-chip .cache-clock,
+.transcript-body > .cache-chip .cache-clock {
+  flex: none;
+  display: block;
+}
+.chat-body > .cache-chip.soon,
+.transcript-body > .cache-chip.soon {
+  color: var(--c-warning);
+}
+.chat-body > .cache-chip.expired,
+.transcript-body > .cache-chip.expired {
+  font-style: italic;
+}

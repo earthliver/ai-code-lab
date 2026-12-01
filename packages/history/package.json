@@ -1,0 +1,17 @@
+{
+  "name": "@efpat/history",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@efpat/shared": "0.1.0",
+    "@efpat/agent-kit": "0.1.0",
+    "@orama/stemmers": "3.1.18"
+  }
+}

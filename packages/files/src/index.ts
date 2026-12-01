@@ -1,0 +1,6 @@
+export * from './encoding'
+export * from './eol'
+export * from './textFile'
+export * from './excludes'
+export * from './fileIndex'
+export * from './watchRoots'

@@ -1,0 +1,712 @@
+/* История: панель, вкладка поиска, вкладка транскрипта. */
+
+.badge {
+  font-size: var(--fs-xs);
+  min-width: 18px;
+  padding: 0 6px;
+  border-radius: 9px;
+  background: var(--c-badge-bg);
+  color: var(--c-badge-fg);
+  text-align: center;
+  flex: none;
+}
+.icon-btn.toggle.on {
+  background: color-mix(in srgb, var(--c-accent) 22%, transparent);
+  color: var(--c-fg);
+}
+.starred {
+  color: var(--c-star);
+}
+.dialog-input {
+  width: 100%;
+  box-sizing: border-box;
+  margin-top: 6px;
+}
+mark,
+.snippet mark {
+  background: color-mix(in srgb, var(--c-highlight) 45%, transparent);
+  color: inherit;
+  border-radius: var(--radius-sm);
+  padding: 0 1px;
+}
+
+/* --- панель «История» --- */
+.history-view .view-actions {
+  padding: 6px 8px;
+  gap: 4px;
+  align-items: center;
+}
+.filter-box {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  border: 1px solid var(--c-input-border);
+  background: var(--c-input-bg);
+  border-radius: var(--radius);
+  padding: 0 6px;
+}
+.filter-box .input {
+  border: none;
+  background: transparent;
+  outline: none;
+  flex: 1;
+  min-width: 0;
+  padding: 3px 0;
+}
+.filter-box .codicon {
+  color: var(--c-fg-muted);
+}
+.index-progress {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 12px 6px;
+  color: var(--c-fg-muted);
+}
+.index-progress .bar {
+  flex-basis: 100%;
+  height: 3px;
+  border-radius: var(--radius-sm);
+  background: var(--c-border);
+  overflow: hidden;
+}
+.index-progress .bar > div {
+  height: 100%;
+  background: var(--c-accent);
+  transition: width 0.3s;
+}
+.live-dot {
+  color: var(--c-success);
+  font-size: calc(10 * var(--fs-unit)) !important;
+}
+.feed-list {
+  max-height: 240px;
+  overflow-y: auto;
+}
+/* раздел забрал остаток панели («Сессии» скрыты) — его список не ограничен своей высотой */
+.section.grow .feed-list,
+.section.grow .chats-open-list {
+  max-height: none;
+}
+/* панель «Чаты»: открытые чаты и живые сессии не теснят дерево сессий */
+.chats-open-list {
+  max-height: 190px;
+  overflow-y: auto;
+}
+.chats-open-attn {
+  margin-left: auto;
+}
+.history-view .section.grow {
+  min-height: 160px;
+}
+/* высоту раздела задал пользователь — прокручивается сам раздел, а не список в нём */
+.section.sized .chats-open-list,
+.section.sized .feed-list {
+  max-height: none;
+  overflow: visible;
+}
+.feed-row {
+  padding: 4px 12px 4px 20px;
+  cursor: pointer;
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 50%, transparent);
+}
+.feed-row:hover {
+  background: var(--c-list-hover);
+}
+.feed-text {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-size: calc(12.5 * var(--fs-unit));
+  line-height: 1.35;
+}
+.session-tree {
+  padding-bottom: 8px;
+}
+.project-row,
+.session-row {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding-right: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  min-width: 0;
+}
+.project-row {
+  padding-left: 8px;
+  font-weight: 600;
+}
+.project-row:hover,
+.session-row:hover {
+  background: var(--c-list-hover);
+}
+.project-row .codicon,
+.session-row .codicon {
+  font-size: 14px;
+  flex: none;
+}
+.session-title {
+  flex: 1;
+}
+.session-time {
+  flex: none;
+}
+/* сессия открыта во вкладке чата: щелчок ведёт в чат (панель «Чаты») */
+.session-row.in-chat .session-title {
+  font-weight: 600;
+}
+.session-row .in-chat-mark {
+  flex: none;
+  font-size: 12px;
+  color: var(--c-accent);
+}
+.date-bucket {
+  padding-top: 6px;
+  padding-bottom: 2px;
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+.tag-filter {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  padding: 4px 12px;
+}
+
+/* --- вкладка поиска --- */
+.search-editor {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg);
+}
+.search-top {
+  flex: none;
+  padding: 10px 12px 6px;
+  border-bottom: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.search-input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  border: 1px solid var(--c-input-border);
+  background: var(--c-input-bg);
+  border-radius: var(--radius-md);
+  padding: 2px 6px;
+}
+.search-input-wrap:focus-within {
+  border-color: var(--c-accent);
+}
+.search-input {
+  flex: 1;
+  border: none !important;
+  outline: none !important;
+  background: transparent !important;
+  font-size: calc(14 * var(--fs-unit));
+  padding: 5px 2px;
+  min-width: 0;
+}
+.recent-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  margin-top: 4px;
+  background: var(--c-widget-bg);
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px var(--c-shadow);
+  z-index: 30;
+  padding: 4px;
+  max-height: 300px;
+  overflow: auto;
+}
+.search-help {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 3px 14px;
+  padding: 8px 10px;
+  border-radius: var(--radius-md);
+  background: var(--c-widget-bg);
+}
+.search-help code,
+.search-empty code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-link);
+}
+.search-scopes {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+}
+.scope-chip {
+  border: 1px solid var(--c-border);
+  background: transparent;
+  color: var(--c-fg);
+  border-radius: var(--radius-xl);
+  padding: 1px 10px;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+}
+.scope-chip:hover {
+  border-color: var(--c-accent);
+}
+.scope-chip.on {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent-fg);
+}
+.search-main {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr) minmax(280px, 38%);
+}
+.search-facets,
+.search-results,
+.search-side {
+  overflow-y: auto;
+  min-height: 0;
+}
+.search-facets {
+  border-right: 1px solid var(--c-border);
+  padding: 6px 0;
+}
+.facet {
+  padding: 4px 0 8px;
+}
+.facet-title {
+  font-size: var(--fs-xs);
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+  color: var(--c-fg-muted);
+  padding: 2px 12px;
+}
+.facet .link-inline {
+  padding-left: 12px;
+}
+.facet-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 1px 12px;
+  font-size: calc(12.5 * var(--fs-unit));
+  cursor: pointer;
+}
+.facet-row:hover {
+  background: var(--c-list-hover);
+}
+.facet-count {
+  color: var(--c-fg-muted);
+  flex: none;
+}
+.search-results {
+  padding: 4px 0 24px;
+}
+.search-empty {
+  text-align: center;
+  padding: 48px 24px;
+}
+.search-empty > .codicon {
+  font-size: 40px;
+  opacity: 0.4;
+}
+.result-group {
+  border-bottom: 1px solid color-mix(in srgb, var(--c-border) 60%, transparent);
+  padding: 4px 0 6px;
+}
+.result-session {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  cursor: pointer;
+  min-width: 0;
+}
+.result-session:hover {
+  background: var(--c-list-hover);
+}
+.result-title {
+  font-weight: 600;
+  flex: 0 1 auto;
+}
+.result-session > .muted {
+  flex: none;
+  max-width: 30%;
+}
+.result-hit {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 3px 12px 3px 28px;
+  cursor: pointer;
+  font-size: calc(12.5 * var(--fs-unit));
+  line-height: 1.4;
+}
+.result-hit:hover {
+  background: var(--c-list-hover);
+}
+.result-hit.active {
+  background: var(--c-list-active);
+  color: var(--c-list-active-fg);
+}
+.result-hit .snippet {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  word-break: break-word;
+}
+.hit-time {
+  flex: none;
+}
+.kind-badge {
+  flex: none;
+  font-size: calc(10.5 * var(--fs-unit));
+  padding: 0 6px;
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--c-border);
+  color: var(--c-fg-muted);
+  white-space: nowrap;
+}
+.kind-badge.k-prompt,
+.kind-badge.k-queued_prompt {
+  border-color: var(--c-accent);
+  color: var(--c-accent);
+}
+.kind-badge.k-answer {
+  border-color: var(--c-success);
+  color: var(--c-success);
+}
+.kind-badge.k-plan,
+.kind-badge.k-title {
+  border-color: var(--c-plan);
+  color: var(--c-plan);
+}
+.result-more {
+  padding: 2px 12px 2px 28px;
+  cursor: pointer;
+}
+.result-more:hover {
+  color: var(--c-link);
+}
+.search-side {
+  border-left: 1px solid var(--c-border);
+}
+.search-preview {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.preview-head {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
+}
+.preview-head b {
+  flex: 1;
+}
+.preview-body {
+  padding: 8px 10px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: calc(12.5 * var(--fs-unit));
+}
+.preview-focus {
+  outline: 2px solid color-mix(in srgb, var(--c-highlight) 70%, transparent);
+  outline-offset: 3px;
+  border-radius: var(--radius-md);
+}
+
+/* --- вкладка транскрипта --- */
+.transcript {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-bg);
+  outline: none;
+}
+.transcript-header {
+  flex: none;
+  padding: 8px 14px 6px;
+  border-bottom: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.transcript-title-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.transcript-title {
+  font-size: var(--fs-lg);
+  font-weight: 600;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.transcript-title-row .btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex: none;
+}
+.chip.live {
+  background: var(--c-success);
+  color: var(--c-on-status);
+}
+.transcript-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  align-items: center;
+}
+.transcript-meta .codicon {
+  font-size: 13px;
+  vertical-align: -2px;
+}
+.transcript-subagents {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  align-items: center;
+}
+.subagents-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 6px 1px 2px;
+  border: none;
+  border-radius: var(--radius-sm);
+  background: transparent;
+  color: var(--c-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.subagents-toggle:hover {
+  background: var(--c-list-hover);
+  color: var(--c-fg);
+}
+.subagents-running {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: 4px;
+  color: var(--c-fg);
+  font-variant-numeric: tabular-nums;
+}
+.transcript-subagents .chip-btn.running {
+  border-color: color-mix(in srgb, var(--c-success) 60%, var(--c-border));
+}
+.transcript-subagents .chip-btn:disabled {
+  cursor: default;
+  opacity: 0.8;
+}
+/* лампочка «работает»: горит и мерцает (без анимации — если в системе убраны эффекты движения) */
+.sub-lamp {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-radius: 50%;
+  background: var(--c-fg-muted);
+  vertical-align: 0;
+}
+.sub-lamp.on {
+  background: var(--c-success);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--c-success) 25%, transparent), 0 0 6px var(--c-success);
+  animation: sub-lamp-pulse 1.6s ease-in-out infinite;
+}
+@keyframes sub-lamp-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sub-lamp.on {
+    animation: none;
+  }
+}
+.find-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 4px;
+}
+.find-bar .input {
+  width: 280px;
+}
+.transcript-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  position: relative;
+}
+.transcript-toc {
+  flex: none;
+  width: 230px;
+  border-right: 1px solid var(--c-border);
+  overflow-y: auto;
+  padding-bottom: 12px;
+}
+.toc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 6px 4px 10px;
+  position: sticky;
+  top: 0;
+  background: var(--c-bg);
+}
+.toc-row {
+  display: flex;
+  gap: 6px;
+  padding: 2px 10px;
+  font-size: var(--fs-sm);
+  cursor: pointer;
+  min-width: 0;
+}
+.toc-row:hover {
+  background: var(--c-list-hover);
+}
+.toc-time {
+  flex: none;
+  min-width: 42px;
+  white-space: nowrap;
+}
+/* свёрнутое оглавление: узкая полоса во всю высоту со стрелкой и подписью — видна всегда, текст не перекрывает */
+.toc-rail {
+  flex: none;
+  width: 26px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+  border: none;
+  border-right: 1px solid var(--c-border);
+  background: var(--c-sidebar-bg);
+  color: var(--c-fg-muted);
+  font: inherit;
+  cursor: pointer;
+}
+.toc-rail {
+  color: var(--c-fg);
+}
+.toc-rail .codicon {
+  color: var(--c-accent);
+}
+.toc-rail:hover {
+  background: var(--c-list-hover);
+}
+.toc-rail-label {
+  writing-mode: vertical-rl;
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+}
+.transcript-scroll {
+  flex: 1;
+  min-width: 0;
+  overflow-y: auto;
+  user-select: text;
+  /* кнопка «Спросить ИИ» над выделением — внутри прокрутки, едет вместе с текстом */
+  position: relative;
+}
+.transcript-inner {
+  position: relative;
+  width: 100%;
+}
+.transcript-row {
+  position: absolute;
+  top: 0;
+  left: 16px;
+  right: 16px;
+  padding: 4px 0;
+  display: flex;
+  flex-direction: column;
+}
+.transcript-row.flash > :not(.row-actions) {
+  outline: 2px solid color-mix(in srgb, var(--c-highlight) 80%, transparent);
+  outline-offset: 2px;
+  border-radius: var(--radius-lg);
+}
+.row-actions {
+  align-self: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  opacity: 0.35;
+  margin-bottom: 2px;
+}
+.transcript-row:hover .row-actions {
+  opacity: 1;
+}
+.chat-summary {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  padding: 4px 10px;
+  background: var(--c-widget-bg);
+  font-size: var(--fs-md);
+}
+.chat-summary > summary {
+  cursor: pointer;
+  user-select: none;
+  color: var(--c-fg-muted);
+  padding: 2px 0;
+}
+.chat-summary[open] > summary {
+  margin-bottom: 4px;
+}
+
+/* поле ввода под транскриптом: сессию продолжают прямо здесь */
+.transcript-chat {
+  flex: none;
+  border-top: 1px solid var(--c-border);
+  --chat-gutter: 16px;
+}
+.transcript-chat .chat-notice {
+  margin: 6px var(--chat-gutter) 0;
+}
+.transcript-chat-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  padding: 6px var(--chat-gutter) 0;
+}
+.transcript-chat-bar .select.small {
+  height: 22px;
+}
+.transcript-chat .composer {
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+.transcript-working {
+  padding: 6px 16px 12px;
+}

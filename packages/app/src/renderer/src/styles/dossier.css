@@ -1,0 +1,266 @@
+/*
+ * Стиль оформления «Досье» (data-style="dossier" на <html>): графит и индиго аналитических досье.
+ * Цвета — токены --c-* из theme/themes.ts; здесь — то, что токенами не выразить: шрифты Golos Text и
+ * JetBrains Mono (из пакетов @fontsource-variable, без сети), подписи капителью с разрядкой, карточки со
+ * скруглением 10–12 px, «пилюли» фильтров (нажатая — тёмная), плотные заголовки, таблицы с тонкими линейками.
+ */
+
+:root[data-style='dossier'] {
+  --font-ui: 'Golos Text Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono Variable', 'Cascadia Code', Consolas, monospace;
+  /* страница и карточка образца; «пилюли» и плашки внутри карточек — цветом страницы */
+  --d-page: #f1f2f4;
+  --d-surface: #fbfbfc;
+  --d-ink: #15181d;
+  --d-ink-2: #4a505a;
+  --d-axis: #c4c8cf;
+  --d-wash: rgba(58, 64, 160, 0.08);
+  --d-radius: 10px;
+  --d-radius-lg: 12px;
+  --d-shadow: 0 6px 20px rgba(21, 24, 29, 0.12);
+}
+:root[data-style='dossier'][data-theme='dark'] {
+  --d-page: #0e1012;
+  --d-surface: #17191c;
+  --d-ink: #eef0f3;
+  --d-ink-2: #b8bdc6;
+  --d-axis: #3b3f46;
+  --d-wash: rgba(165, 170, 246, 0.1);
+  --d-shadow: 0 6px 24px rgba(0, 0, 0, 0.45);
+}
+
+:root[data-style='dossier'] code,
+:root[data-style='dossier'] .markdown-body code {
+  font-size: 0.86em;
+  font-weight: 500;
+}
+
+/* --- подписи: капитель с разрядкой, приглушённый цвет --- */
+:root[data-style='dossier'] .sidebar-title,
+:root[data-style='dossier'] .section-header,
+:root[data-style='dossier'] .panel-tab,
+:root[data-style='dossier'] .toc-head,
+:root[data-style='dossier'] .facet-title,
+:root[data-style='dossier'] .date-bucket {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+:root[data-style='dossier'] .sidebar-title,
+:root[data-style='dossier'] .section-header {
+  color: var(--c-fg-muted);
+}
+:root[data-style='dossier'] .panel-tab.active {
+  color: var(--c-accent);
+  border-bottom: 2px solid var(--c-accent);
+}
+
+/* --- заголовки: плотные, с отрицательной разрядкой --- */
+:root[data-style='dossier'] .welcome h1,
+:root[data-style='dossier'] .settings-inner h1,
+:root[data-style='dossier'] .skills-top h1,
+:root[data-style='dossier'] .transcript-title,
+:root[data-style='dossier'] .markdown-body h1 {
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.15;
+}
+:root[data-style='dossier'] .markdown-body h2,
+:root[data-style='dossier'] .markdown-body h3,
+:root[data-style='dossier'] .welcome h2 {
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-style='dossier'] .settings-inner h2 {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--c-accent);
+}
+:root[data-style='dossier'] .markdown-body {
+  font-size: var(--fs-lg);
+  line-height: 1.55;
+}
+
+/* --- ссылки: подчёркивание тонкой линией --- */
+:root[data-style='dossier'] .markdown-body a {
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 2px;
+}
+:root[data-style='dossier'] .markdown-body a:hover {
+  text-decoration-thickness: 2px;
+}
+
+/* --- кнопки и поля --- */
+:root[data-style='dossier'] .btn {
+  border-radius: 8px;
+  border-color: var(--c-border);
+  background: var(--d-page);
+  color: var(--d-ink);
+  font-weight: 500;
+}
+:root[data-style='dossier'] .btn:hover {
+  filter: none;
+  border-color: var(--d-axis);
+}
+:root[data-style='dossier'] .btn.primary {
+  background: var(--c-accent);
+  border-color: var(--c-accent);
+  color: var(--c-accent-fg);
+}
+:root[data-style='dossier'] .btn.primary:hover {
+  background: var(--c-accent-hover);
+  border-color: var(--c-accent-hover);
+}
+:root[data-style='dossier'] .input,
+:root[data-style='dossier'] .select,
+:root[data-style='dossier'] .search-input-wrap,
+:root[data-style='dossier'] .git-message,
+:root[data-style='dossier'] .tree-input,
+:root[data-style='dossier'] .qi-input {
+  border-radius: 8px;
+}
+:root[data-style='dossier'] .input:focus,
+:root[data-style='dossier'] .select:focus,
+:root[data-style='dossier'] .search-input-wrap:focus-within {
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 3px var(--d-wash);
+}
+:root[data-style='dossier'] button:focus-visible,
+:root[data-style='dossier'] a:focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+/* «пилюли»: фильтры поиска, чипы скилов, кнопки в шапке чата; нажатая — тёмная */
+:root[data-style='dossier'] .scope-chip,
+:root[data-style='dossier'] .skills-chips .chip-btn,
+:root[data-style='dossier'] .chat-header .chip-btn {
+  border-radius: 999px;
+  border: 1px solid var(--c-border);
+  background: var(--d-page);
+  color: var(--d-ink-2);
+}
+:root[data-style='dossier'] .scope-chip:hover,
+:root[data-style='dossier'] .skills-chips .chip-btn:hover,
+:root[data-style='dossier'] .chat-header .chip-btn:hover {
+  border-color: var(--d-axis);
+}
+:root[data-style='dossier'] .scope-chip.on,
+:root[data-style='dossier'] .skills-chips .chip-btn.on {
+  background: var(--d-ink);
+  border-color: var(--d-ink);
+  color: var(--d-surface);
+}
+:root[data-style='dossier'] .badge,
+:root[data-style='dossier'] .chip,
+:root[data-style='dossier'] .kind-badge,
+:root[data-style='dossier'] .skill-badge {
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-style='dossier'] .kind-badge {
+  background: var(--d-page);
+}
+
+/* --- карточки: поверхность, тонкая линия, скругление --- */
+:root[data-style='dossier'] .tool-card,
+:root[data-style='dossier'] .skill-card,
+:root[data-style='dossier'] .acc-card,
+:root[data-style='dossier'] .acc-add,
+:root[data-style='dossier'] .chat-notice {
+  border-radius: var(--d-radius);
+  border: 1px solid var(--c-border);
+  background: var(--d-surface);
+}
+:root[data-style='dossier'] .interaction {
+  border-radius: var(--d-radius-lg);
+  background: var(--d-wash);
+}
+:root[data-style='dossier'] .chat-prompt {
+  border-radius: var(--d-radius) var(--d-radius) var(--d-radius) 3px;
+  background: var(--d-wash);
+}
+:root[data-style='dossier'] .composer {
+  border-radius: var(--d-radius-lg);
+  background: var(--d-surface);
+}
+:root[data-style='dossier'] .composer:focus-within {
+  box-shadow: 0 0 0 3px var(--d-wash);
+}
+:root[data-style='dossier'] .markdown-body pre,
+:root[data-style='dossier'] .tool-body {
+  border-radius: 8px;
+}
+:root[data-style='dossier'] .markdown-body pre {
+  background: var(--d-page);
+  border: 1px solid var(--c-border);
+}
+/* строка над выполняемым кодом (markdown/enhance.ts) — продолжение рамки блока */
+:root[data-style='dossier'] .markdown-body .code-run-bar {
+  border: 1px solid var(--c-border);
+  border-bottom: 0;
+  border-radius: 8px 8px 0 0;
+  background: color-mix(in srgb, var(--d-page) 88%, var(--c-fg) 12%);
+}
+
+/* всплывающие окна: палитра команд, диалоги, меню, уведомления */
+:root[data-style='dossier'] .quick-input,
+:root[data-style='dossier'] .dialog {
+  border-radius: var(--d-radius-lg);
+  box-shadow: var(--d-shadow);
+}
+:root[data-style='dossier'] .menu-dropdown,
+:root[data-style='dossier'] .context-menu,
+:root[data-style='dossier'] .toast {
+  border-radius: var(--d-radius);
+  box-shadow: var(--d-shadow);
+}
+:root[data-style='dossier'] .qi-row,
+:root[data-style='dossier'] .menu-item {
+  border-radius: 6px;
+}
+
+/* --- таблицы: только горизонтальные линейки, заголовки мелкие и приглушённые --- */
+:root[data-style='dossier'] .markdown-body table {
+  border-collapse: collapse;
+}
+:root[data-style='dossier'] .markdown-body th,
+:root[data-style='dossier'] .markdown-body td,
+:root[data-style='dossier'] .kb-table th,
+:root[data-style='dossier'] .kb-table td {
+  border: none;
+  border-bottom: 1px solid var(--c-border);
+  padding: 7px 10px;
+  text-align: left;
+}
+:root[data-style='dossier'] .markdown-body th,
+:root[data-style='dossier'] .kb-table th {
+  font-size: var(--fs-sm);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: var(--c-fg-muted);
+  background: transparent;
+}
+
+/* --- вкладки редактора: активная — индиговая линия снизу --- */
+:root[data-style='dossier'] .dockview-theme-efpat .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab {
+  box-shadow: inset 0 -2px 0 var(--c-accent);
+}
+:root[data-style='dossier'] .ed-tab-title {
+  font-weight: 500;
+}
+
+/* числа — табличными цифрами (счётчики, строка состояния, фасеты) */
+:root[data-style='dossier'] .status-item,
+:root[data-style='dossier'] .facet-count,
+:root[data-style='dossier'] .activity-badge,
+:root[data-style='dossier'] .git-log-date,
+:root[data-style='dossier'] .toc-time,
+:root[data-style='dossier'] .hit-time {
+  font-variant-numeric: tabular-nums;
+}

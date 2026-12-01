@@ -1,0 +1,177 @@
+/* Аккаунты и подписки */
+
+.acc-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.acc-card,
+.acc-add {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--c-bg);
+}
+.acc-card.grok-subscription {
+  border-left: 3px solid var(--c-error);
+}
+.acc-card.local-openai {
+  border-left: 3px solid var(--c-warning);
+}
+.acc-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.acc-head > .codicon {
+  font-size: 16px;
+}
+.acc-label {
+  font-weight: 600;
+}
+.acc-meta code,
+.acc-net code {
+  font-size: var(--fs-xs);
+}
+.acc-status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+.acc-status.ok {
+  color: var(--c-success);
+}
+.acc-status.bad {
+  color: var(--c-error);
+}
+.acc-status.none {
+  color: var(--c-fg-muted);
+}
+.acc-warn {
+  font-size: var(--fs-sm);
+  color: var(--c-error);
+}
+.acc-note {
+  font-size: var(--fs-sm);
+  color: var(--c-warning);
+}
+.acc-error {
+  color: var(--c-error);
+}
+.acc-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+.acc-field {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--fs-sm);
+}
+.acc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 2px;
+}
+.acc-actions .btn .codicon {
+  font-size: 13px;
+  vertical-align: -2px;
+}
+.acc-keyform,
+.acc-codeform {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.acc-keyform .input {
+  width: 360px;
+}
+.acc-codeform .input {
+  width: 320px;
+}
+.acc-keynote {
+  flex-basis: 100%;
+}
+.acc-login {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: var(--radius);
+  background: var(--c-list-hover);
+}
+.acc-usercode {
+  font-family: var(--font-mono);
+  font-size: calc(16 * var(--fs-unit));
+  letter-spacing: 2px;
+  margin: 0 4px;
+}
+.acc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 10px;
+}
+.acc-add.disabled {
+  opacity: 0.7;
+}
+.acc-net {
+  margin-top: 8px;
+  border-collapse: collapse;
+  font-size: var(--fs-sm);
+}
+.acc-net td {
+  padding: 3px 10px 3px 0;
+}
+.acc-net tr.ok .codicon {
+  color: var(--c-success);
+}
+.acc-net tr.bad .codicon,
+.acc-net tr.bad td:nth-child(3) {
+  color: var(--c-error);
+}
+
+/* чат: аккаунт в шапке и постоянные баннеры политики */
+.chat-account {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+/* «Git-серверы»: адрес и токен в одной форме, подсказка про права — отдельной строкой */
+.forge-form {
+  flex-wrap: wrap;
+}
+.forge-form .input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.forge-form-help {
+  flex-basis: 100%;
+}
+.acc-note.bad {
+  color: var(--c-error);
+}
+
+/* «Настройки» → «VPN»: состояние внутренней сети */
+.vpn-state {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 8px;
+}
+.vpn-state .vpn-up {
+  color: var(--c-success, #3fb950);
+}
+.vpn-state .vpn-down {
+  color: var(--c-error, #f85149);
+}

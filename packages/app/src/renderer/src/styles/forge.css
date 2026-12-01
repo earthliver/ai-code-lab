@@ -1,0 +1,207 @@
+/* Внешние Git-серверы: вкладки проекта и запроса на слияние. Цвета — только токены темы. */
+.forge-editor {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  padding: 8px 12px 0;
+}
+.forge-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.forge-head h2 {
+  margin: 0;
+  font-size: 1.15em;
+  min-width: 0;
+}
+.forge-facts {
+  margin: 6px 0;
+}
+.forge-filters {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.forge-filters .input {
+  min-width: 0;
+}
+.forge-filters input.input {
+  flex: 1;
+}
+.forge-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.forge-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.forge-row.selected {
+  background: var(--c-list-hover);
+}
+.forge-row-main {
+  flex: 1;
+  min-width: 0;
+}
+.forge-count {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+}
+.forge-chip {
+  margin-left: 6px;
+}
+.forge-branch {
+  font-family: var(--font-mono);
+  font-size: 0.95em;
+}
+.forge-merge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  margin: 4px 0 8px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+}
+.forge-merge.ok {
+  border-color: color-mix(in srgb, var(--c-success) 50%, var(--c-border));
+}
+.forge-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm);
+}
+.forge-talk {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-bottom: 12px;
+}
+.forge-note {
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  padding: 6px 10px;
+}
+.forge-note.inline {
+  border-left: 3px solid var(--c-accent);
+}
+.forge-note.system {
+  border: none;
+  padding: 0 10px;
+}
+.forge-note-head {
+  margin-bottom: 4px;
+}
+.forge-md {
+  font-size: var(--fs-sm);
+}
+/* выбор комментариев «В чат…» */
+.forge-pickbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 4px 0 8px;
+}
+.forge-note-pick {
+  margin: 0 4px 0 0;
+}
+.forge-reply {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  align-items: flex-start;
+}
+.forge-reply textarea {
+  width: 100%;
+  resize: vertical;
+}
+.forge-files {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+}
+.forge-file-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.forge-stats .diff-add-n {
+  color: var(--c-success);
+}
+.forge-stats .diff-del-n {
+  color: var(--c-error);
+}
+.forge-compare {
+  margin: 4px 0 8px 22px;
+}
+.forge-jobs {
+  margin-left: 22px;
+}
+.forge-log {
+  max-height: 420px;
+  overflow: auto;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  background: var(--c-widget-bg);
+  padding: 6px 8px;
+  border-radius: var(--radius-md);
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.forge-pushes {
+  margin-bottom: 8px;
+}
+.forge-pushes summary {
+  cursor: pointer;
+  color: var(--c-fg-muted);
+}
+/* «Файлы»: путь, список папки, README, просмотр markdown-файла */
+.forge-crumbs {
+  min-width: 0;
+  flex: 0 1 auto;
+}
+.forge-row.disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.forge-readme {
+  margin: 12px 0;
+  border: 1px solid var(--c-border);
+  border-radius: 4px;
+}
+.forge-readme-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-bottom: 1px solid var(--c-border);
+  font-weight: 600;
+}
+.forge-readme .forge-md,
+.forge-readme-text {
+  padding: 8px 12px;
+  margin: 0;
+}
+.forge-readme-text {
+  white-space: pre-wrap;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.forge-file-preview {
+  flex: 1;
+  min-height: 0;
+  padding: 12px 20px;
+  /* кнопка «Спросить ИИ» над выделением — внутри прокрутки, едет вместе с текстом */
+  position: relative;
+}

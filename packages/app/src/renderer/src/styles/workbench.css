@@ -1,0 +1,2410 @@
+/* Оболочка AI Code Lab — размеры и поведение как в VS Code, цвета из CSS-переменных темы (--c-*). */
+
+/*
+ * Токены, общие для всех стилей (цвета палитр — --c-* из theme/themes.ts, ставятся на <html>).
+ * Шрифты — стиля «Modern»; другой стиль переопределяет их на :root[data-style] (styles/<стиль>.css).
+ */
+:root {
+  /* Windows — Segoe и Cascadia; macOS их не знает и берёт системные (SF, SF Mono / Menlo) */
+  --font-ui: 'Segoe WPC', 'Segoe UI', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-mono: 'Cascadia Code', Consolas, 'SF Mono', Menlo, monospace;
+
+  /*
+   * Кегли: --fs — «Размер шрифта интерфейса» (settings.ui.fontSize, ставит state/app.ts). Шкала 11/12/13/15/18/24
+   * при --fs 13px; размеры вне шкалы — calc(N * var(--fs-unit)), чтобы тоже следовали настройке.
+   */
+  --fs: 13px;
+  --fs-unit: calc(var(--fs) / 13);
+  --fs-xs: calc(11 * var(--fs-unit));
+  --fs-sm: calc(12 * var(--fs-unit));
+  --fs-md: var(--fs);
+  --fs-lg: calc(15 * var(--fs-unit));
+  --fs-xl: calc(18 * var(--fs-unit));
+  --fs-2xl: calc(24 * var(--fs-unit));
+
+  /* скругления: стиль может поменять шкалу целиком */
+  --radius-sm: 3px;
+  --radius: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --radius-xl: 12px;
+
+  /* цвета вне палитры: звезда, маркер найденного, план, текст на статусной плашке, линии графа Git */
+  --c-star: #a87800;
+  --c-highlight: #f2c94c;
+  --c-plan: #a64a1b;
+  --c-on-status: #ffffff;
+  --c-graph-1: #1a6fd6;
+  --c-graph-2: #b7791f;
+  --c-graph-3: #16877a;
+  --c-graph-4: #9b4f96;
+  --c-graph-5: #d13a3a;
+  --c-graph-6: #4a8f2e;
+  --c-graph-7: #9a7b2f;
+  --c-graph-8: #2f7fb5;
+}
+:root[data-theme='dark'] {
+  --c-star: #e2b93d;
+  --c-plan: #d0743e;
+  --c-on-status: #101010;
+  --c-graph-1: #3794ff;
+  --c-graph-2: #e5a845;
+  --c-graph-3: #4ec9b0;
+  --c-graph-4: #c586c0;
+  --c-graph-5: #f14c4c;
+  --c-graph-6: #89d185;
+  --c-graph-7: #d7ba7d;
+  --c-graph-8: #9cdcfe;
+}
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+#root {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+}
+body {
+  font-family: var(--font-ui);
+  font-size: var(--fs-md);
+  color: var(--c-fg);
+  background: var(--c-bg);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+button {
+  font: inherit;
+  color: inherit;
+}
+input,
+textarea,
+select {
+  font: inherit;
+  user-select: text;
+}
+kbd {
+  font-family: inherit;
+  font-size: var(--fs-xs);
+  padding: 1px 5px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--c-border);
+  border-bottom-width: 2px;
+  background: var(--c-widget-bg);
+  color: var(--c-fg);
+  margin-left: 4px;
+  white-space: nowrap;
+}
+code {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  background: var(--c-code-bg);
+  padding: 1px 4px;
+  border-radius: var(--radius-sm);
+}
+mark {
+  background: transparent;
+  color: var(--c-link);
+  font-weight: 600;
+}
+.muted {
+  color: var(--c-fg-muted);
+}
+.small {
+  font-size: var(--fs-sm);
+}
+.italic {
+  font-style: italic;
+}
+.pad {
+  padding: 8px 12px;
+}
+.ellipsis {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.spacer {
+  flex: 1;
+}
+.scroll-y {
+  overflow-y: auto;
+  min-height: 0;
+}
+
+/* полосы прокрутки как в VS Code */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--c-scrollbar);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--c-scrollbar-hover);
+}
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* кнопки и поля */
+.icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 22px;
+  border: none;
+  background: transparent;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  color: inherit;
+  padding: 0;
+}
+.icon-btn:hover {
+  background: var(--c-list-hover);
+}
+.icon-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.btn {
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  padding: 4px 12px;
+  background: var(--c-button2-bg);
+  color: var(--c-button2-fg);
+  cursor: pointer;
+  line-height: 18px;
+}
+.btn:hover {
+  filter: brightness(1.1);
+}
+.btn.primary {
+  background: var(--c-accent);
+  color: var(--c-accent-fg);
+}
+.btn.primary:hover {
+  background: var(--c-accent-hover);
+  filter: none;
+}
+.btn.small {
+  padding: 2px 8px;
+  font-size: var(--fs-sm);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+  filter: none;
+}
+.input:focus,
+.select:focus {
+  outline: 1px solid var(--c-accent);
+  outline-offset: -1px;
+}
+/*
+ * Видимое кольцо фокуса с клавиатуры (WCAG 2.4.7) — у любого управляющего элемента, во всех стилях.
+ * :where — нулевая специфичность: стиль (styles/<стиль>.css) рисует своё кольцо поверх.
+ */
+:where(button, a, summary, select, [role='button'], [role='tab'], [role='treeitem'], [tabindex]:not([tabindex='-1'])):focus-visible {
+  outline: 2px solid var(--c-accent);
+  outline-offset: -2px;
+  border-radius: var(--radius-sm);
+}
+
+/* «Уменьшить движение» в Windows — без анимаций и плавной прокрутки */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+.input,
+.select {
+  background: var(--c-input-bg);
+  color: var(--c-input-fg);
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius);
+  padding: 4px 6px;
+  outline: none;
+}
+.input::placeholder {
+  color: var(--c-input-placeholder);
+}
+
+/* --- каркас --- */
+.workbench {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+.wb-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  position: relative;
+}
+.wb-sidebar,
+.wb-secondary {
+  flex: none;
+  min-width: 0;
+  display: flex;
+}
+.wb-center {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.wb-editors {
+  flex: 1;
+  min-height: 0;
+  position: relative;
+}
+.wb-panel {
+  flex: none;
+  min-height: 0;
+  display: flex;
+}
+
+/* разделители */
+.sash {
+  flex: none;
+  position: relative;
+  z-index: 5;
+  background: transparent;
+  transition: background 0.1s 0.3s;
+}
+.sash-x {
+  width: 4px;
+  margin: 0 -2px;
+  cursor: ew-resize;
+}
+.sash-y {
+  height: 4px;
+  margin: -2px 0;
+  cursor: ns-resize;
+}
+.sash:hover,
+.sash:active {
+  background: var(--c-accent);
+}
+body.resizing-x {
+  cursor: ew-resize !important;
+}
+body.resizing-y {
+  cursor: ns-resize !important;
+}
+body.resizing-x *,
+body.resizing-y * {
+  pointer-events: none;
+}
+body.resizing-x .sash,
+body.resizing-y .sash,
+body.resizing-y .section-sash {
+  pointer-events: auto;
+}
+
+/* --- заголовок окна --- */
+.titlebar {
+  height: 35px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  background: var(--c-titlebar-bg);
+  color: var(--c-titlebar-fg);
+  border-bottom: 1px solid var(--c-border);
+  -webkit-app-region: drag;
+  /* справа — кнопки окна Windows (titleBarOverlay) */
+  padding-right: 140px;
+  position: relative;
+  z-index: 20;
+}
+/* macOS: кнопок окна справа нет, слева — «светофор» (hiddenInset) */
+:root[data-os='darwin'] .titlebar {
+  padding-right: 0;
+  padding-left: 76px;
+}
+.titlebar-left {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  -webkit-app-region: no-drag;
+}
+.titlebar-icon {
+  width: 35px;
+  height: 35px;
+  background: url('../assets/mascot.png') center / 20px no-repeat;
+}
+.menu-root {
+  position: relative;
+  height: 100%;
+}
+.menu-title {
+  height: 100%;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  cursor: default;
+  border-radius: 0;
+}
+.menu-title:hover,
+.menu-title.open {
+  background: var(--c-list-hover);
+}
+.menu-dropdown {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  min-width: 260px;
+  padding: 4px;
+  background: var(--c-menu-bg);
+  color: var(--c-menu-fg);
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 8px var(--c-shadow);
+  z-index: 100;
+}
+/* подсказка приложения (workbench/tooltips.ts): вместо системной, поверх всего, щелчки не перехватывает */
+.app-tooltip {
+  position: fixed;
+  left: 0;
+  top: 0;
+  z-index: 1000;
+  max-width: 420px;
+  max-height: 60vh;
+  overflow: hidden;
+  padding: 4px 8px;
+  background: var(--c-menu-bg);
+  color: var(--c-menu-fg);
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-sm);
+  box-shadow: 0 2px 8px var(--c-shadow);
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  pointer-events: none;
+}
+.app-tooltip[hidden] {
+  display: none;
+}
+.menu-item {
+  display: flex;
+  width: 100%;
+  justify-content: space-between;
+  gap: 24px;
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: var(--radius);
+  text-align: left;
+  cursor: default;
+  line-height: 18px;
+}
+.menu-item:hover:not(:disabled),
+.menu-item:focus-visible:not(:disabled) {
+  background: var(--c-accent);
+  color: var(--c-accent-fg);
+  outline: none;
+}
+/* пункт-флажок (фильтры): галочка слева, клавиша справа */
+.menu-item.checkable {
+  justify-content: flex-start;
+  gap: 6px;
+}
+.menu-item.checkable .menu-key {
+  margin-left: auto;
+}
+.menu-check {
+  flex: none;
+  font-size: 14px;
+}
+.menu-item:disabled {
+  opacity: 0.45;
+}
+.menu-key {
+  opacity: 0.8;
+  font-size: var(--fs-sm);
+}
+.menu-sep {
+  height: 1px;
+  background: var(--c-widget-border);
+  margin: 4px 6px;
+}
+.titlebar-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  min-width: 0;
+}
+.command-center {
+  -webkit-app-region: no-drag;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: min(600px, 40vw);
+  height: 24px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-md);
+  background: var(--c-input-bg);
+  color: var(--c-fg-muted);
+  cursor: pointer;
+  font-size: var(--fs-sm);
+}
+.command-center:hover {
+  color: var(--c-fg);
+}
+/* кнопка поиска по истории справа от плашки; отступ слева той же ширины держит плашку по центру,
+   а в узком окне сжимается плашка, а не наезжают соседи */
+.command-center-wrap {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-left: 32px;
+  min-width: 0;
+}
+.command-center-wrap .command-center {
+  min-width: 0;
+  overflow: hidden;
+}
+.command-center .codicon {
+  flex: none;
+}
+.command-center span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.titlebar-search {
+  -webkit-app-region: no-drag;
+  flex: none;
+  width: 28px;
+  height: 26px;
+}
+.search-filter-icon {
+  width: 16px;
+  height: 16px;
+}
+.titlebar-right {
+  display: flex;
+  gap: 2px;
+  padding-right: 6px;
+  -webkit-app-region: no-drag;
+}
+.titlebar-right .icon-btn {
+  width: 28px;
+  height: 26px;
+}
+
+/* --- панель действий: строка значков в верху боковой панели; не помещаются — переносятся на следующую строку --- */
+.activitybar {
+  flex: none;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px;
+  padding: 2px 6px;
+  background: var(--c-activity-bg);
+  border-bottom: 1px solid var(--c-border);
+}
+/* обе группы — в одном потоке переноса; аккаунты и настройки прижаты вправо */
+.activitybar-top,
+.activitybar-bottom {
+  display: contents;
+}
+.activitybar-bottom > :first-child {
+  margin-left: auto;
+}
+.activity-item {
+  width: 42px;
+  height: 36px;
+  flex: none;
+  border: none;
+  background: transparent;
+  color: var(--c-activity-fg-inactive);
+  cursor: pointer;
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.activity-item .codicon {
+  font-size: 20px;
+}
+.activity-item:hover,
+.activity-item[aria-expanded='true'],
+.activity-item.active {
+  color: var(--c-activity-fg);
+}
+.activity-item.active::before {
+  content: '';
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  bottom: 0;
+  height: 2px;
+  background: var(--c-accent);
+}
+
+/* --- боковые панели --- */
+.sidebar {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  background: var(--c-sidebar-bg);
+  color: var(--c-sidebar-fg);
+  border-right: 1px solid var(--c-border);
+}
+.sidebar.secondary {
+  border-right: none;
+  border-left: 1px solid var(--c-border);
+}
+.sidebar-title {
+  height: 35px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 12px 0 20px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.04em;
+  /* регистр названия панели решает стиль: в коде название обычным регистром */
+  text-transform: uppercase;
+}
+/* «…» — какие разделы панели показывать (Section.tsx); значок не наследует разрядку и регистр названия */
+.sidebar-title .sidebar-sections {
+  margin-right: -6px;
+  letter-spacing: 0;
+}
+.sidebar-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.section {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-top: 1px solid var(--c-border);
+}
+.section:first-child {
+  border-top: none;
+}
+.section.grow {
+  flex: 1;
+}
+.section-header {
+  height: 22px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 0 4px;
+  font-size: var(--fs-xs);
+  font-weight: 700;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.section-header .codicon {
+  font-size: 14px;
+}
+.section-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.section-actions {
+  display: none;
+  gap: 2px;
+}
+.section:hover .section-actions {
+  display: flex;
+}
+.section-body {
+  overflow-y: auto;
+  min-height: 0;
+}
+.section.grow > .section-body {
+  flex: 1;
+}
+/* высота задана перетаскиванием границы: тесно — сжимается раньше растягиваемого раздела */
+.section.sized {
+  flex: 0 1 auto;
+  min-height: 44px;
+}
+.section.sized > .section-body {
+  flex: 1;
+}
+/* граница с верхним разделом — перетаскивается (Section.tsx) */
+.section-sash {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -3px;
+  height: 5px;
+  z-index: 6;
+  cursor: ns-resize;
+  transition: background 0.1s 0.3s;
+}
+.section-sash:hover,
+.section-sash:active {
+  background: var(--c-accent);
+}
+.list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.list-row {
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 8px 0 20px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.list-row:hover {
+  background: var(--c-list-hover);
+}
+.list-row.active {
+  background: var(--c-list-inactive);
+}
+.list-row .codicon {
+  font-size: 16px;
+  flex: none;
+}
+.list-row .row-action {
+  margin-left: auto;
+  visibility: hidden;
+  flex: none;
+}
+.list-row:hover .row-action {
+  visibility: visible;
+}
+.empty-explorer {
+  padding: 12px 20px;
+}
+.empty-explorer .btn {
+  width: 100%;
+}
+.empty-explorer .list-row {
+  padding-left: 4px;
+}
+.placeholder {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  padding: 32px 20px;
+  color: var(--c-fg-muted);
+}
+.placeholder .codicon {
+  font-size: 32px;
+}
+.placeholder-title {
+  color: var(--c-fg);
+  font-weight: 600;
+}
+
+/* --- нижняя панель --- */
+.panel {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--c-panel-bg);
+  border-top: 1px solid var(--c-border);
+}
+.panel-tabs {
+  height: 35px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  padding: 0 8px;
+  gap: 4px;
+}
+.panel-tab {
+  border: none;
+  background: transparent;
+  padding: 4px 8px;
+  text-transform: uppercase;
+  font-size: var(--fs-xs);
+  color: var(--c-fg-muted);
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+.panel-tab.active {
+  color: var(--c-fg);
+  border-bottom-color: var(--c-accent);
+}
+.panel-body {
+  flex: 1;
+  padding: 4px 12px;
+}
+.output-log {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  user-select: text;
+}
+.output-line.error {
+  color: var(--c-error);
+}
+.output-line.warning {
+  color: var(--c-warning);
+}
+
+/* --- строка состояния --- */
+.statusbar {
+  height: 22px;
+  flex: none;
+  display: flex;
+  justify-content: space-between;
+  background: var(--c-statusbar-bg);
+  color: var(--c-statusbar-fg);
+  border-top: 1px solid var(--c-border);
+  font-size: var(--fs-sm);
+}
+.status-left,
+.status-right {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+.status-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 8px;
+  border: none;
+  background: transparent;
+  white-space: nowrap;
+  cursor: pointer;
+  font-size: var(--fs-sm);
+}
+.status-item:disabled {
+  cursor: default;
+}
+.status-item:hover:not(:disabled) {
+  background: var(--c-statusbar-hover);
+}
+.status-item .codicon {
+  font-size: 14px;
+}
+.status-item.accent {
+  background: var(--c-accent);
+  color: var(--c-accent-fg);
+}
+.status-item.warning {
+  color: var(--c-warning);
+}
+.status-item.error {
+  color: var(--c-error);
+}
+
+/* --- область редакторов (dockview) --- */
+.editor-area {
+  height: 100%;
+  width: 100%;
+}
+.dockview-theme-efpat {
+  color-scheme: inherit;
+  --dv-paneview-active-outline-color: var(--c-accent);
+  --dv-tabs-and-actions-container-font-size: var(--fs-md);
+  --dv-tabs-and-actions-container-height: 35px;
+  --dv-drag-over-background-color: color-mix(in srgb, var(--c-accent) 22%, transparent);
+  --dv-drag-over-border-color: transparent;
+  --dv-tabs-container-scrollbar-color: var(--c-scrollbar);
+  --dv-icon-hover-background-color: var(--c-list-hover);
+  --dv-floating-box-shadow: 0 8px 32px var(--c-shadow);
+  --dv-overlay-z-index: 999;
+  --dv-tab-font-size: inherit;
+  --dv-border-radius: 0px;
+  --dv-tab-margin: 0;
+  --dv-sash-color: transparent;
+  --dv-active-sash-color: var(--c-accent);
+  --dv-active-sash-transition-duration: 0.1s;
+  --dv-active-sash-transition-delay: 0.3s;
+  --dv-group-view-background-color: var(--c-bg);
+  --dv-tabs-and-actions-container-background-color: var(--c-tabs-bg);
+  --dv-activegroup-visiblepanel-tab-background-color: var(--c-tab-active-bg);
+  --dv-activegroup-hiddenpanel-tab-background-color: var(--c-tab-inactive-bg);
+  --dv-inactivegroup-visiblepanel-tab-background-color: var(--c-tab-active-bg);
+  --dv-inactivegroup-hiddenpanel-tab-background-color: var(--c-tab-inactive-bg);
+  --dv-tab-divider-color: var(--c-border);
+  --dv-activegroup-visiblepanel-tab-color: var(--c-tab-active-fg);
+  --dv-activegroup-hiddenpanel-tab-color: var(--c-tab-inactive-fg);
+  --dv-inactivegroup-visiblepanel-tab-color: var(--c-tab-inactive-fg);
+  --dv-inactivegroup-hiddenpanel-tab-color: var(--c-tab-inactive-fg);
+  --dv-separator-border: var(--c-border);
+  --dv-paneview-header-border-color: var(--c-border);
+}
+.dockview-theme-efpat .dv-tabs-and-actions-container {
+  border-bottom: 1px solid var(--c-border);
+}
+.dockview-theme-efpat .dv-tab {
+  border-right: 1px solid var(--c-border);
+  padding: 0;
+}
+.dockview-theme-efpat .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab {
+  box-shadow: inset 0 1px 0 var(--c-accent);
+}
+.dockview-theme-efpat .dv-tab.dv-active-tab {
+  margin-bottom: -1px;
+}
+.ed-tab {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 4px 0 10px;
+  min-width: 90px;
+  max-width: 260px;
+}
+.ed-tab .codicon {
+  font-size: 16px;
+  flex: none;
+}
+.ed-tab-title {
+  flex: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* прикреплённая вкладка (как в Chrome): только значок, отметка «!» и точка несохранённого; название — в подсказке */
+.ed-tab.pinned {
+  min-width: 0;
+  padding: 0 8px;
+  gap: 2px;
+}
+.ed-tab.pinned .ed-tab-title,
+.ed-tab.pinned:not(.dirty) .ed-tab-close {
+  display: none;
+}
+.ed-tab.pinned.dirty .ed-tab-close {
+  width: 12px;
+}
+/* группы вкладок, как в Chrome (editors/tabGroups.ts): ярлык с названием перед первой вкладкой, черта цвета группы */
+.ed-tab.tg {
+  box-shadow: inset 0 -2px 0 var(--tg);
+}
+/* активная вкладка опущена на 1 px (margin-bottom: -1px) — нижний пиксель черты уходит под редактор */
+.dv-active-tab .ed-tab.tg:not(.tg-collapsed) {
+  box-shadow: inset 0 -3px 0 var(--tg);
+}
+.tg-chip {
+  flex: none;
+  max-width: 120px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-right: 4px;
+  padding: 1px 8px;
+  border-radius: var(--radius-lg);
+  background: var(--tg);
+  color: var(--c-on-status);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  cursor: pointer;
+}
+/* светлая тема: жёлтый, зелёный и бирюзовый в полную силу не дают белому тексту 4,5:1 — подложка темнее черты */
+:root:not([data-theme='dark']) .tg-chip {
+  background: color-mix(in srgb, var(--tg) 75%, var(--c-fg));
+}
+.tg-chip.empty {
+  min-width: 14px;
+  padding: 1px 5px;
+}
+/* свёрнутая группа: от первой вкладки остаётся ярлык, остальные спрятаны целиком (вместе с обёрткой dockview) */
+.ed-tab.tg-collapsed {
+  min-width: 0;
+  padding: 0 6px;
+  box-shadow: none;
+}
+.ed-tab.tg-collapsed > :not(.tg-chip) {
+  display: none;
+}
+.dockview-theme-efpat .dv-tab:has(.ed-tab.tg-hidden) {
+  display: none;
+}
+/* значок модели на вкладке чата (квадрат) и транскрипта (круг): буква семейства на цвете семейства;
+   цвета одни для светлой и тёмной темы — белая буква на них контрастна (≥ 4,5) */
+.model-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 4px;
+  color: #fff;
+  font-family: var(--font-ui);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.model-icon.round {
+  border-radius: 50%;
+}
+.model-icon.m-opus {
+  background: #c2410c;
+}
+.model-icon.m-sonnet {
+  background: #7c3aed;
+}
+.model-icon.m-haiku {
+  background: #0e7490;
+}
+.model-icon.m-fable {
+  background: #be185d;
+}
+.model-icon.m-claude {
+  background: #b45309;
+}
+.model-icon.m-gpt {
+  background: #15803d;
+}
+.model-icon.m-grok {
+  background: #374151;
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+}
+.model-icon.m-local {
+  background: #64748b;
+}
+.model-icon.m-kimi {
+  background: #1d4ed8;
+}
+/* знак провайдера или инструмента вместо буквы («Оформление» → «Значок вкладки чата»): без подложки; заливку ставит
+   код — фирменный цвет знака или цвет текста вкладки (у одноцветных знаков и в виде «одним цветом») */
+.model-icon.glyph {
+  color: inherit;
+}
+.model-icon.glyph > svg {
+  width: 100%;
+  height: 100%;
+}
+.ed-tab.preview .ed-tab-title {
+  font-style: italic;
+}
+/* «требуется внимание» (вкладка, «Открытые чаты»): агент ждёт ответа (жёлтый) или ход кончился ошибкой (красный);
+   знак — цветом фона: на тёмных темах тёмный на светлом, на светлых — белый на тёмном */
+.attn-badge {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  --attn: var(--c-warning);
+  background: var(--attn);
+  color: var(--c-bg);
+  font-family: var(--font-ui);
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1;
+  animation: tab-attn 1.6s ease-out 3;
+}
+.attn-badge.error {
+  --attn: var(--c-error);
+}
+/* «ответил, не прочитано» — точка без знака */
+.attn-badge.done {
+  --attn: var(--c-success);
+  width: 8px;
+  height: 8px;
+  margin: 0 4px;
+}
+@keyframes tab-attn {
+  0% {
+    box-shadow: 0 0 0 0 var(--attn);
+  }
+  70% {
+    box-shadow: 0 0 0 5px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .attn-badge {
+    animation: none;
+  }
+}
+.ed-tab-close {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-md);
+  visibility: hidden;
+}
+.ed-tab-close .codicon {
+  font-size: 14px;
+}
+.dv-active-tab .ed-tab-close,
+.ed-tab:hover .ed-tab-close,
+.ed-tab.dirty .ed-tab-close {
+  visibility: visible;
+}
+.ed-tab.dirty .ed-tab-close .codicon-circle-filled {
+  font-size: 10px;
+}
+.ed-tab-close:hover {
+  background: var(--c-list-hover);
+}
+.ed-tab.dirty .ed-tab-close:hover .codicon-circle-filled::before {
+  content: '\ea76';
+  font-size: 14px;
+}
+.ed-group-actions {
+  display: flex;
+  align-items: center;
+  height: 100%;
+  padding: 0 6px;
+  gap: 2px;
+}
+.watermark {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  color: var(--c-fg-muted);
+}
+.watermark-logo {
+  width: 160px;
+  height: 160px;
+  background: url('../assets/mascot.png') center / contain no-repeat;
+  opacity: 0.18;
+  filter: grayscale(0.6);
+}
+.watermark dl {
+  margin: 0;
+  display: grid;
+  gap: 8px;
+}
+.watermark-row {
+  display: grid;
+  grid-template-columns: 200px 140px;
+  gap: 12px;
+}
+.watermark-row dt {
+  text-align: right;
+}
+.watermark-row dd {
+  margin: 0;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.03em;
+}
+
+/* --- вкладки-документы --- */
+.welcome,
+.settings-editor {
+  height: 100%;
+  user-select: text;
+}
+/* содержимое вкладок-документов — от левого края на всю ширину */
+.welcome-inner {
+  padding: 48px 32px;
+}
+.welcome-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 14px;
+  margin-bottom: 40px;
+}
+/* логотип с надписью и «Powered by» без подложки: в тёмной теме — вариант со светлой надписью (Welcome.tsx, About.tsx) */
+.welcome-logo {
+  flex: none;
+  width: min(400px, 100%);
+  height: auto;
+}
+.welcome h1 {
+  font-size: calc(28 * var(--fs-unit));
+  font-weight: 400;
+  margin: 0 0 4px;
+}
+.welcome h2 {
+  font-size: calc(16 * var(--fs-unit));
+  font-weight: 400;
+  margin: 0 0 12px;
+}
+.welcome-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 48px;
+}
+
+/* --- «О программе» (About.tsx): шапка как у приветствия, ниже — описание, списки и сведения о сборке --- */
+.about {
+  height: 100%;
+  user-select: text;
+}
+.about-inner {
+  padding: 48px 32px 40px;
+  max-width: 920px;
+}
+.about-head {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+.about h1 {
+  font-size: calc(28 * var(--fs-unit));
+  font-weight: 400;
+  margin: 0 0 6px;
+}
+.about h2 {
+  font-size: calc(15 * var(--fs-unit));
+  font-weight: 600;
+  margin: 28px 0 10px;
+}
+.about-version {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--c-fg-muted);
+}
+.about-lead {
+  max-width: 760px;
+  font-size: calc(14 * var(--fs-unit));
+  line-height: 1.55;
+  margin: 0;
+}
+.about-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 8px;
+}
+.about-list li {
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  gap: 8px;
+  align-items: start;
+  line-height: 1.45;
+}
+.about-list .codicon {
+  color: var(--c-accent);
+  margin-top: 1px;
+}
+.about-facts {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 6px 20px;
+  margin: 0;
+}
+.about-facts dt {
+  color: var(--c-fg-muted);
+}
+.about-facts dd {
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 10px;
+  min-width: 0;
+}
+.about-facts code {
+  overflow-wrap: anywhere;
+}
+.about-foot {
+  margin-top: 36px;
+  padding-top: 14px;
+  border-top: 1px solid var(--c-border);
+  color: var(--c-fg-muted);
+  font-size: calc(12 * var(--fs-unit));
+}
+.link-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+.link-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: var(--c-link);
+  padding: 5px 4px;
+  cursor: pointer;
+  text-align: left;
+  border-radius: var(--radius);
+}
+.link-btn:hover {
+  background: var(--c-list-hover);
+}
+.link-btn kbd {
+  margin-left: auto;
+}
+.link-btn .muted {
+  margin-left: auto;
+  max-width: 50%;
+}
+.settings-inner {
+  padding: 24px 32px 64px;
+}
+.settings-inner h1 {
+  font-size: calc(22 * var(--fs-unit));
+  font-weight: 400;
+  margin: 0 0 16px;
+}
+.settings-inner h2 {
+  font-size: calc(14 * var(--fs-unit));
+  font-weight: 600;
+  margin: 28px 0 8px;
+  padding-bottom: 4px;
+  border-bottom: 1px solid var(--c-border);
+}
+.setting-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 24px;
+  padding: 8px 0;
+  align-items: flex-start;
+}
+.setting-label {
+  width: 260px;
+  flex: none;
+}
+.setting-control {
+  flex: 1;
+  min-width: 200px;
+}
+.setting-control .input,
+.setting-control .select {
+  max-width: 100%;
+}
+/* образцы значка вкладки рядом со списком выбора («Оформление» → «Значок вкладки чата»); в узкой вкладке настроек
+   образцы переносятся под список без отступа слева */
+.setting-control:has(> .tab-icon-samples) {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+.tab-icon-samples {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.keybindings-editor {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.kb-toolbar {
+  padding: 12px 16px 4px;
+}
+.kb-table {
+  flex: 1;
+  padding: 0 16px 16px;
+  user-select: text;
+}
+.kb-table table {
+  width: 100%;
+  border-collapse: collapse;
+}
+.kb-table th {
+  text-align: left;
+  font-weight: 600;
+  padding: 6px 8px;
+  position: sticky;
+  top: 0;
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
+}
+.kb-table td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--c-border);
+}
+
+/* --- палитра --- */
+.qi-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+}
+.quick-input {
+  position: absolute;
+  top: 6px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: min(620px, 90vw);
+  background: var(--c-widget-bg);
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 4px 16px var(--c-shadow);
+  padding: 6px;
+}
+.qi-input {
+  width: 100%;
+  font-size: var(--fs-md);
+}
+.qi-list {
+  max-height: 440px;
+  overflow-y: auto;
+  margin-top: 6px;
+}
+.qi-group {
+  font-size: var(--fs-xs);
+  color: var(--c-fg-muted);
+  padding: 6px 8px 2px;
+  border-top: 1px solid var(--c-widget-border);
+}
+.qi-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius);
+  cursor: pointer;
+}
+.qi-row.active {
+  background: var(--c-list-active);
+  color: var(--c-list-active-fg);
+}
+.qi-label {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.qi-desc {
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex: 1;
+}
+.qi-kb {
+  margin-left: auto;
+}
+.qi-empty {
+  padding: 8px;
+}
+
+/* --- диалоги и уведомления --- */
+.dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  background: rgba(0, 0, 0, 0.3);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 15vh;
+}
+.dialog {
+  width: min(460px, 90vw);
+  background: var(--c-widget-bg);
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-lg);
+  box-shadow: 0 8px 32px var(--c-shadow);
+  padding: 18px 20px 14px;
+}
+.dialog-title {
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+.dialog-message {
+  margin-bottom: 6px;
+  user-select: text;
+}
+.dialog-detail {
+  margin-bottom: 6px;
+  /* списки (файлы отката) — строками, длинные — с прокруткой */
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+  max-height: 40vh;
+  overflow-y: auto;
+}
+/* команда перед запуском (▶ у кода): пробелы, табуляция и отступы как есть, длинные строки переносятся */
+.dialog-detail.code {
+  margin: 0 0 6px;
+  padding: 6px 8px;
+  white-space: pre-wrap;
+  tab-size: 4;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--c-fg);
+  background: var(--c-code-bg);
+  border-radius: var(--radius);
+}
+.dialog-buttons {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+.toasts {
+  position: fixed;
+  right: 12px;
+  bottom: 32px;
+  z-index: 250;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: min(440px, 90vw);
+}
+.toast {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--c-widget-bg);
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 4px 16px var(--c-shadow);
+  padding: 10px 8px 10px 12px;
+}
+.toast > .codicon {
+  font-size: 16px;
+  margin-top: 1px;
+}
+.toast.info > .codicon {
+  color: var(--c-info);
+}
+.toast.warning > .codicon {
+  color: var(--c-warning);
+}
+.toast.error > .codicon {
+  color: var(--c-error);
+}
+.toast-text {
+  flex: 1;
+  user-select: text;
+  word-break: break-word;
+}
+.toast-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+/* --- редакторы файлов --- */
+.file-editor {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.code-view {
+  flex: 1;
+  min-height: 0;
+}
+.editor-toolbar {
+  position: absolute;
+  top: 6px;
+  right: 22px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px;
+  border-radius: var(--radius-md);
+  background: var(--c-widget-bg);
+  border: 1px solid var(--c-widget-border);
+  box-shadow: 0 2px 8px var(--c-shadow);
+}
+.editor-toolbar .btn.small {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.toolbar-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: var(--fs-sm);
+  padding: 0 6px;
+  cursor: pointer;
+}
+.editor-banner {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  font-size: var(--fs-sm);
+  border-bottom: 1px solid var(--c-border);
+}
+.editor-banner.warning {
+  background: color-mix(in srgb, var(--c-warning) 16%, var(--c-bg));
+}
+.editor-banner.info {
+  background: color-mix(in srgb, var(--c-info) 12%, var(--c-bg));
+}
+.editor-banner .codicon {
+  font-size: 14px;
+}
+.editor-message {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  padding: 24px;
+}
+.editor-message > .codicon {
+  font-size: 32px;
+  color: var(--c-fg-muted);
+}
+.diff-labels {
+  flex: none;
+  display: grid;
+  /* третья колонка — «Объяснить изменения» */
+  grid-template-columns: 1fr 1fr auto;
+  align-items: center;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-muted);
+  padding: 3px 12px;
+  border-bottom: 1px solid var(--c-border);
+}
+.html-preview {
+  flex: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #ffffff;
+}
+.image-view {
+  height: 100%;
+  overflow: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  cursor: zoom-in;
+  background-color: var(--c-bg);
+  background-image: linear-gradient(45deg, var(--c-code-bg) 25%, transparent 25%), linear-gradient(-45deg, var(--c-code-bg) 25%, transparent 25%),
+    linear-gradient(45deg, transparent 75%, var(--c-code-bg) 75%), linear-gradient(-45deg, transparent 75%, var(--c-code-bg) 75%);
+  background-size: 20px 20px;
+  background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+}
+.image-view.fit {
+  cursor: zoom-out;
+}
+.image-view.fit img {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+.image-dims {
+  position: absolute;
+  right: 10px;
+  bottom: 8px;
+  font-size: var(--fs-sm);
+  padding: 2px 6px;
+  border-radius: var(--radius);
+  background: var(--c-widget-bg);
+  color: var(--c-fg-muted);
+}
+
+/* --- markdown, как превью VS Code --- */
+.markdown-scroll {
+  height: 100%;
+  /* кнопка «Спросить ИИ» над выделением — внутри прокрутки, едет вместе с текстом */
+  position: relative;
+}
+/* разметка файла не выходит за свою область: position: fixed внутри — относительно неё, лишнее обрезается (F6) */
+.markdown-scroll > .markdown-body {
+  contain: paint;
+  isolation: isolate;
+}
+.markdown-body {
+  padding: 24px 32px 64px;
+  font-size: calc(14 * var(--fs-unit));
+  line-height: 1.6;
+  user-select: text;
+  word-wrap: break-word;
+}
+.markdown-body h1,
+.markdown-body h2 {
+  border-bottom: 1px solid var(--c-border);
+  padding-bottom: 0.3em;
+  font-weight: 600;
+}
+.markdown-body h1 {
+  font-size: 2em;
+}
+.markdown-body h2 {
+  font-size: 1.5em;
+}
+.markdown-body h3 {
+  font-size: 1.25em;
+}
+.markdown-body a {
+  color: var(--c-link);
+  text-decoration: none;
+  cursor: pointer;
+}
+.markdown-body a:hover {
+  text-decoration: underline;
+}
+.markdown-body code {
+  font-size: 0.9em;
+}
+.markdown-body pre {
+  background: var(--c-code-bg);
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  overflow-x: auto;
+  line-height: 1.45;
+}
+.markdown-body pre code {
+  background: none;
+  padding: 0;
+  font-size: var(--fs-md);
+  white-space: pre;
+}
+/* «Копировать» в углу блока кода (markdown/enhance.ts): на обёртке, а не в pre — не уезжает с горизонтальной прокруткой */
+.markdown-body .code-block {
+  position: relative;
+}
+.markdown-body .code-block > .code-copy {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  color: var(--c-fg-muted);
+  background: transparent;
+}
+/* «Копировать» не закрывает конец первой строки кода */
+.markdown-body .code-block > pre {
+  padding-right: 36px;
+}
+/* строка над кодом, который можно выполнить (чат с агентом Claude): язык, консоль, ▶ — над кодом, а не поверх него.
+   Со своим блоком — одно целое: скругление и рамку повторяет по стилям (styles/<стиль>.css) */
+.markdown-body .code-block {
+  --run-bar-h: 26px;
+}
+.markdown-body .code-run-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  height: var(--run-bar-h);
+  padding: 0 4px 0 10px;
+  border-radius: var(--radius-md) var(--radius-md) 0 0;
+  background: color-mix(in srgb, var(--c-code-bg) 88%, var(--c-fg) 12%);
+  color: var(--c-fg-muted);
+  font-size: var(--fs-xs);
+}
+/* сильнее правил стилей для pre (:root[data-style=…] .markdown-body pre) */
+:root[data-style] .markdown-body .code-run-bar + pre {
+  margin-top: 0;
+  border-top: 0;
+  border-top-left-radius: 0;
+  border-top-right-radius: 0;
+}
+.markdown-body .code-block:has(> .code-run-bar) > .code-copy {
+  top: calc(var(--run-bar-h) + 6px);
+}
+.markdown-body .code-run-bar .code-lang {
+  min-width: 0;
+  margin-right: auto;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-mono);
+}
+/* список консолей — цветами полей ввода темы: у прозрачного выпадающий список в тёмной теме выходил светлым на белом */
+.markdown-body .code-run-bar .code-shell {
+  min-width: 0;
+  max-width: 55%;
+  height: 20px;
+  padding: 0 4px;
+  border: 1px solid var(--c-input-border);
+  border-radius: var(--radius-sm);
+  background: var(--c-input-bg);
+  color: var(--c-input-fg);
+  font: inherit;
+  text-overflow: ellipsis;
+}
+.markdown-body .code-run-bar .code-shell option {
+  background: var(--c-input-bg);
+  color: var(--c-input-fg);
+}
+.markdown-body .code-run-bar .code-run {
+  color: var(--c-accent);
+}
+.markdown-body .code-run-bar .code-run:disabled,
+.markdown-body .code-run-bar .code-shell:disabled {
+  opacity: 0.6;
+  pointer-events: none;
+}
+.markdown-body .code-block:hover > .code-copy,
+.markdown-body .code-block > .code-copy:focus-visible {
+  color: var(--c-fg);
+  background: color-mix(in srgb, var(--c-code-bg) 85%, var(--c-fg) 15%);
+}
+/* схемы Mermaid и PlantUML (markdown/enhance.ts): рисунок, под ним «Код» и «Копировать код» */
+.markdown-body .diagram {
+  margin: 0 0 16px;
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+}
+/* SVG из текста модели или файла: что бы в нём ни было, за свою рамку не выходит (F6) */
+.markdown-body .diagram-view {
+  padding: 10px;
+  overflow-x: auto;
+  contain: paint;
+  isolation: isolate;
+}
+.markdown-body .diagram-view > svg {
+  display: block;
+  margin: 0 auto;
+  max-width: 100% !important;
+  height: auto !important;
+}
+.markdown-body .diagram-bar {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  border-top: 1px solid var(--c-widget-border);
+  background: var(--c-code-bg);
+}
+.markdown-body .diagram-kind {
+  margin-right: auto;
+  color: var(--c-fg-muted);
+  font-size: var(--fs-xs);
+}
+.markdown-body .diagram-code {
+  margin: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--c-widget-border);
+}
+.markdown-body .diagram-error {
+  margin: -10px 0 16px;
+  color: var(--c-error);
+  font-size: var(--fs-sm);
+}
+.markdown-body blockquote {
+  margin: 0;
+  padding: 0 1em;
+  color: var(--c-fg-muted);
+  border-left: 4px solid var(--c-border);
+}
+.markdown-body table {
+  border-collapse: collapse;
+  display: block;
+  overflow-x: auto;
+  margin: 12px 0;
+}
+.markdown-body th,
+.markdown-body td {
+  border: 1px solid var(--c-border);
+  padding: 5px 12px;
+}
+.markdown-body th {
+  background: var(--c-code-bg);
+  font-weight: 600;
+}
+.markdown-body img {
+  max-width: 100%;
+}
+.markdown-body hr {
+  border: none;
+  border-top: 1px solid var(--c-border);
+  margin: 24px 0;
+}
+.markdown-body .task-list-item {
+  list-style: none;
+  margin-left: -1.4em;
+}
+.markdown-body .mermaid-diagram {
+  text-align: center;
+  margin: 12px 0;
+}
+.markdown-body .mermaid-error {
+  outline: 1px solid var(--c-error);
+}
+
+/* --- дерево файлов --- */
+.file-tree {
+  height: 100%;
+  overflow-y: auto;
+  outline: none;
+}
+.tree-row {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 22px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-right: 8px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.tree-row:hover {
+  background: var(--c-list-hover);
+}
+.tree-row.selected {
+  background: var(--c-list-inactive);
+}
+.file-tree:focus-within .tree-row.selected {
+  background: var(--c-list-active);
+  color: var(--c-list-active-fg);
+  outline: 1px solid var(--c-accent);
+  outline-offset: -1px;
+}
+.tree-row.root {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: var(--fs-xs);
+}
+.tree-row .codicon {
+  font-size: 16px;
+  flex: none;
+}
+.tree-row .twist {
+  width: 16px;
+  flex: none;
+}
+.tree-row.error {
+  color: var(--c-error);
+}
+.tree-input {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 0 4px;
+}
+.context-menu {
+  position: fixed;
+  top: auto;
+  z-index: 400;
+}
+
+/* --- вкладка «Терминал» (xterm.js) --- */
+.terminal-view {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 6px 0 0 10px;
+  background: var(--c-bg);
+  overflow: hidden;
+}
+.terminal-view .xterm {
+  height: 100%;
+}
+.terminal-view .xterm-viewport {
+  background: transparent !important;
+}
+
+/* Настройки → «Модули»: карточка модуля с галочкой, состоянием и действиями */
+.module-card {
+  margin: 8px 0 16px;
+  padding: 12px 16px;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+}
+.module-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.module-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.module-title {
+  font-weight: 600;
+}
+.module-state {
+  margin-left: auto;
+  font-size: var(--fs-sm);
+  color: var(--c-fg-muted);
+}
+.module-state.on {
+  color: var(--c-success);
+}
+.module-state.pending {
+  color: var(--c-warning);
+}
+.module-state.error {
+  color: var(--c-error);
+}
+.module-desc {
+  margin: 6px 0 4px;
+  max-width: 820px;
+}
+.module-status {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--c-border);
+}
+.module-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+/* --- «Спросить ИИ о выделенном»: кнопка над выделением (Monaco — content widget, просмотр — absolute) --- */
+.ask-ai-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 8px;
+  border: 1px solid var(--c-widget-border);
+  border-radius: var(--radius-md);
+  background: var(--c-widget-bg);
+  color: var(--c-fg);
+  font: inherit;
+  font-family: var(--font-ui);
+  font-size: var(--fs-sm);
+  line-height: 1.4;
+  white-space: nowrap;
+  box-shadow: 0 2px 8px var(--c-shadow);
+  cursor: pointer;
+}
+.ask-ai-btn:hover {
+  border-color: var(--c-accent);
+}
+.ask-ai-btn .codicon {
+  font-size: 14px;
+  color: var(--c-accent);
+}
+.ask-ai-kbd {
+  color: var(--c-fg-muted);
+  font-size: var(--fs-xs);
+}
+.ask-ai-btn.floating {
+  position: absolute;
+  z-index: 5;
+}
+
+/* --- «Настройки»: разделы сворачиваются, при запуске все свёрнуты --- */
+.settings-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+  /* шапка с поиском не уезжает при прокрутке. Верхний отступ вкладки (24px у .settings-inner) она
+     берёт себе и прокручивает прочь: прилипшей остаётся без пустой полосы над заголовком */
+  position: sticky;
+  top: -24px;
+  z-index: 2;
+  margin-top: -24px;
+  padding: 24px 0 8px;
+  background: var(--c-bg);
+  border-bottom: 1px solid var(--c-border);
+}
+.settings-inner h2:has(> .settings-section-head) {
+  margin: 0;
+  padding: 0;
+}
+.settings-section-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  width: 100%;
+  padding: 10px 0 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.settings-section-head:hover {
+  color: var(--c-accent);
+}
+.settings-section-head .codicon {
+  color: var(--c-fg-muted);
+}
+.settings-section-body {
+  padding: 4px 0 12px 22px;
+}
+/* --- настройки: группы разделов, навигация справа, поиск (editors/types/SettingsNav.tsx, settingsParts.tsx) --- */
+.settings-editor {
+  display: flex;
+  align-items: flex-start;
+  container-type: inline-size;
+}
+.settings-inner {
+  flex: 1;
+  min-width: 0;
+}
+.settings-head h1 {
+  flex: none;
+}
+.settings-head h1 {
+  margin-bottom: 0;
+}
+.settings-search {
+  flex: 1;
+  min-width: 120px;
+  max-width: 360px;
+  margin-right: auto;
+}
+.settings-group-head {
+  margin: 22px 0 2px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-fg-muted);
+}
+/* вторая и следующие группы — с чертой сверху: в «Досье» заголовки разделов того же кегля и капсом, и подпись
+   группы иначе от них не отличалась бы */
+.settings-section ~ .settings-group-head {
+  border-top: 1px solid var(--c-border);
+  padding-top: 14px;
+}
+/* навигация стоит на месте, пока прокручивается вкладка: липнет к верху области прокрутки */
+.settings-nav {
+  position: sticky;
+  top: 0;
+  flex: none;
+  width: 220px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 24px 16px 24px 8px;
+  border-left: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.settings-nav-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.settings-nav-row {
+  width: 100%;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 3px 8px 3px 16px;
+  border-radius: var(--radius);
+  color: var(--c-fg-muted);
+  background: none;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+.settings-nav-row.group {
+  padding-left: 8px;
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.settings-nav-row:hover {
+  color: var(--c-fg);
+  background: var(--c-list-hover);
+}
+.settings-nav-row.active {
+  color: var(--c-fg);
+  background: var(--c-list-inactive);
+  box-shadow: inset 2px 0 0 var(--c-accent);
+}
+/* узкая вкладка — без навигации: остаются поиск и сами разделы. Строке настройки нужно около 490 px (подпись 260,
+   поле от 200) — с навигацией это вкладка от 900 px */
+@container (max-width: 900px) {
+  .settings-nav {
+    display: none;
+  }
+}
+/* Договорённость: .setting-row в настройках ставит Row или блок внутри SearchItem (карточка «Анонимизации»), строки
+   спрятанного SearchItem ([hidden]) совпадением не считаются; .settings-hit ставит только SearchItem. Поиск: раздел без совпадений скрыт, в разделе видны только совпавшие строки и блоки; раздел, чей заголовок
+   подошёл под запрос (.title-hit), виден целиком. Подписи групп в поиске не нужны — совпадения идут подряд */
+.settings-editor.searching .settings-group-head {
+  display: none;
+}
+.settings-editor.searching .settings-section:not(.title-hit):not(:has(.setting-row:not([hidden] *), .settings-hit)) {
+  display: none;
+}
+.settings-editor.searching .settings-section:not(.title-hit) .settings-section-body > :not(.setting-row, .settings-hit):not(:has(.setting-row:not([hidden] *), .settings-hit)) {
+  display: none;
+}
+.settings-section-head:disabled {
+  cursor: default;
+}
+/* жирное совпадение сдвигало бы строки в узкой колонке подписей */
+.settings-editor mark {
+  font-weight: inherit;
+}
+.settings-empty {
+  display: none;
+  padding: 24px 0;
+}
+.settings-editor.searching .settings-inner:not(:has(.settings-section.title-hit, .setting-row:not([hidden] *), .settings-hit)) .settings-empty {
+  display: block;
+}
+
+/* --- вкладка «Запросы к выделенному»: список слева, форма справа --- */
+.prompts-editor {
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(240px, 320px) 1fr;
+}
+.pe-list {
+  border-right: 1px solid var(--c-border);
+  padding: 12px 8px 24px;
+}
+.pe-list-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 6px 4px;
+}
+.pe-section {
+  margin-top: 6px;
+}
+.pe-section-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 26px;
+  padding: 4px 8px 3px 4px;
+  border-radius: var(--radius);
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  color: var(--c-fg-muted);
+  cursor: pointer;
+  user-select: none;
+}
+.pe-section-head:hover {
+  background: var(--c-list-hover);
+}
+.pe-section-head.active {
+  background: var(--c-list-active);
+  color: var(--c-list-active-fg);
+}
+.pe-section-head .codicon-gripper {
+  opacity: 0.5;
+  cursor: grab;
+}
+.pe-quick {
+  color: var(--c-accent);
+}
+.pe-quick-note {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: -4px 0 12px;
+  color: var(--c-accent);
+}
+.pe-count {
+  font-weight: 400;
+  opacity: 0.75;
+}
+/* куда встанет перетаскиваемое: черта над пунктом или разделом */
+.pe-item.drop-before,
+.pe-section-head.drop-before,
+.pe-empty.drop-before {
+  box-shadow: inset 0 2px 0 var(--c-accent);
+}
+.pe-item[draggable='true'] {
+  cursor: grab;
+}
+.pe-group {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: var(--fs-xs);
+  color: var(--c-fg-muted);
+  padding: 10px 6px 3px;
+}
+.pe-group .icon-btn {
+  height: 18px;
+}
+.pe-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 8px;
+  border: 0;
+  border-radius: var(--radius);
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pe-item:hover {
+  background: var(--c-list-hover);
+}
+.pe-item.active {
+  background: var(--c-list-active);
+  color: var(--c-list-active-fg);
+}
+.pe-item.dim .pe-item-label {
+  opacity: 0.6;
+}
+.pe-item-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pe-item-note {
+  flex: none;
+  max-width: 40%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--fs-xs);
+  opacity: 0.75;
+}
+.pe-empty {
+  display: block;
+  padding: 2px 8px 4px;
+  text-align: left;
+}
+.pe-form {
+  padding: 24px 32px 48px;
+  max-width: 920px;
+  user-select: text;
+}
+.pe-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+.pe-form h1 {
+  font-size: calc(22 * var(--fs-unit));
+  font-weight: 400;
+  margin: 0 0 6px;
+}
+.pe-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pe-section-select {
+  max-width: 320px;
+}
+.pe-kind {
+  margin: 18px 0 12px;
+}
+.pe-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+.pe-field > span:first-child {
+  font-weight: 600;
+}
+.pe-text {
+  width: 100%;
+  min-height: 140px;
+  resize: vertical;
+  font-family: var(--font-mono);
+  line-height: 1.5;
+}
+.pe-check {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 6px;
+  align-items: center;
+}
+.pe-check .muted {
+  flex-basis: 100%;
+  padding-left: 22px;
+}
+.pe-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-top: 18px;
+}
+.pe-spacer {
+  flex: 1;
+}
+
+/* вкладка выключенного модуля (modules/ModuleOff.tsx) */
+.module-off {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 24px;
+  text-align: center;
+}
+.module-off > .codicon {
+  font-size: 40px;
+  color: var(--c-fg-muted);
+}
+.module-off h2 {
+  margin: 0;
+  font-size: var(--fs-lg);
+}
+.module-off-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 4px;
+}
+/* текст только для экранной читалки (объявление результата поиска в «Настройках») */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* многострочное поле в «Настройках» (LazyTextarea): блоком — без зазора базовой линии под ним */
+.setting-control textarea {
+  display: block;
+}

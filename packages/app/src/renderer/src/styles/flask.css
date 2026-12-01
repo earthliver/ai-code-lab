@@ -1,0 +1,399 @@
+/*
+ * Стиль «Колба» (data-style="flask" на <html>): бренд и маскот. Цвета сняты с рисунка: шерсть — панель
+ * действий и счётчики, оправа очков — текст, заголовок окна и строка состояния (рамка вокруг всего окна),
+ * тёмная зелень — главные кнопки, рожки — тёплые мелочи (звезда, план). Токены — theme/themes.ts.
+ *
+ * Смелость — в рамке «оправа + шерсть». Мятный реактив — только у живого: идёт ответ, работает агент,
+ * сессия «идёт сейчас» — с мягким свечением и редким «пузырьком». Всплывающие окна и вклеенные карточки
+ * обведены чернилами, как линии рисунка; скругления по иерархии: окна 16, карточки 12, поля 8, «пилюли» 999.
+ * Шрифты (из @fontsource-variable, без сети): Onest — интерфейс, Unbounded — только крупные заголовки
+ * (как жирная надпись логотипа), Ubuntu Sans Mono — код.
+ */
+
+:root[data-style='flask'] {
+  --font-ui: 'Onest Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-display: 'Unbounded Variable', 'Onest Variable', sans-serif;
+  --font-mono: 'Ubuntu Sans Mono Variable', 'Cascadia Code', Consolas, monospace;
+  --f-ink: #0e2926;
+  --f-fur: #3cb559;
+  --f-reagent: #23dc88;
+  --f-cream: #f3efe4;
+  --f-horn: #8c6a4c;
+  --f-line: rgba(14, 41, 38, 0.85);
+  --f-card-line: rgba(14, 41, 38, 0.16);
+  --f-prompt: rgba(60, 181, 89, 0.14);
+  --f-mark: rgba(35, 220, 136, 0.3);
+  --f-focus: #0e2926;
+  --f-r-window: 16px;
+  --f-r-card: 12px;
+  --f-r-field: 8px;
+  accent-color: var(--c-accent);
+}
+:root[data-style='flask'][data-theme='dark'] {
+  --f-horn: #e8c48f;
+  --f-line: rgba(241, 238, 227, 0.42);
+  --f-card-line: rgba(241, 238, 227, 0.14);
+  --f-prompt: rgba(104, 210, 100, 0.14);
+  --f-mark: rgba(35, 220, 136, 0.3);
+  --f-focus: #68d264;
+}
+
+/* --- рамка: заголовок окна и строка состояния цвета оправы, панель действий — шерсть --- */
+:root[data-style='flask'] .titlebar {
+  border-bottom: none;
+}
+:root[data-style='flask'] .titlebar-icon {
+  width: 42px;
+  background-size: 28px;
+}
+:root[data-style='flask'] .menu-title:hover,
+:root[data-style='flask'] .menu-title.open {
+  background: rgba(243, 239, 228, 0.12);
+}
+:root[data-style='flask'] .command-center {
+  background: rgba(243, 239, 228, 0.08);
+  border-color: rgba(243, 239, 228, 0.24);
+  color: rgba(243, 239, 228, 0.72);
+  border-radius: 999px;
+}
+:root[data-style='flask'] .command-center:hover {
+  color: var(--f-cream);
+  border-color: rgba(243, 239, 228, 0.45);
+}
+:root[data-style='flask'] .titlebar-right .icon-btn:hover,
+:root[data-style='flask'] .titlebar-search:hover {
+  background: rgba(243, 239, 228, 0.12);
+}
+:root[data-style='flask'] .activitybar {
+  border-bottom: none;
+}
+:root[data-style='flask'] .activity-item {
+  height: 38px;
+}
+:root[data-style='flask'] .activity-item.active::before {
+  display: none;
+}
+/* активный вид — кремовая плитка с чернильной обводкой, как наклейка */
+:root[data-style='flask'] .activity-item.active::after {
+  content: '';
+  position: absolute;
+  inset: 3px 3px;
+  border-radius: 10px;
+  background: var(--f-cream);
+  border: 1.5px solid var(--f-ink);
+}
+:root[data-style='flask'] .activity-item:hover:not(.active)::after,
+:root[data-style='flask'] .activity-item[aria-expanded='true']:not(.active)::after {
+  content: '';
+  position: absolute;
+  inset: 3px 3px;
+  border-radius: 10px;
+  background: rgba(14, 41, 38, 0.12);
+}
+:root[data-style='flask'] .activity-item .codicon {
+  position: relative;
+  z-index: 1;
+}
+:root[data-style='flask'] .activity-item.active .codicon {
+  color: var(--f-ink);
+}
+/* счётчик на шерсти — оправой с кремовыми цифрами (в базовом CSS фон — акцент, а текст — цвет значка) */
+:root[data-style='flask'] .activity-badge {
+  z-index: 2;
+  background: var(--f-ink);
+  color: var(--f-cream);
+}
+:root[data-style='flask'][data-theme='dark'] .activity-badge {
+  background: var(--f-cream);
+  color: var(--f-ink);
+}
+:root[data-style='flask'] .statusbar {
+  border-top: none;
+}
+/* фирменный значок в строке состояния — шерстью; предупреждения на тёмной рамке — светлыми тонами */
+:root[data-style='flask'] .status-item.accent {
+  background: var(--f-fur);
+  color: var(--f-ink);
+  font-weight: 600;
+}
+:root[data-style='flask'] .statusbar .status-item.warning {
+  color: #f0b45a;
+}
+:root[data-style='flask'] .statusbar .status-item.error {
+  color: #ff8a80;
+}
+
+/* --- подписи строчными; названия панелей приходят капсом из кода (Parts.tsx) --- */
+:root[data-style='flask'] .sidebar-title,
+:root[data-style='flask'] .section-header,
+:root[data-style='flask'] .panel-tab,
+:root[data-style='flask'] .toc-head,
+:root[data-style='flask'] .facet-title,
+:root[data-style='flask'] .date-bucket,
+:root[data-style='flask'] .tree-row.root {
+  text-transform: none;
+  letter-spacing: 0;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+:root[data-style='flask'] .sidebar-title {
+  font-size: var(--fs-md);
+  font-weight: 700;
+  color: var(--c-fg);
+}
+:root[data-style='flask'] .sidebar-title {
+  text-transform: none;
+}
+:root[data-style='flask'] .panel-tab.active {
+  border-bottom: 2px solid var(--f-fur);
+}
+
+/* --- крупные заголовки — Unbounded, как надпись логотипа; длинные названия сессий — шрифтом интерфейса --- */
+:root[data-style='flask'] .welcome h1,
+:root[data-style='flask'] .settings-inner h1,
+:root[data-style='flask'] .skills-top h1,
+:root[data-style='flask'] .chat-empty h2 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+:root[data-style='flask'] .welcome h1 {
+  font-size: calc(26 * var(--fs-unit));
+}
+:root[data-style='flask'] .settings-inner h1 {
+  font-size: calc(20 * var(--fs-unit));
+}
+:root[data-style='flask'] .transcript-title,
+:root[data-style='flask'] .markdown-body h1,
+:root[data-style='flask'] .markdown-body h2,
+:root[data-style='flask'] .markdown-body h3,
+:root[data-style='flask'] .welcome h2,
+:root[data-style='flask'] .settings-inner h2 {
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+:root[data-style='flask'] .markdown-body {
+  font-size: calc(14.5 * var(--fs-unit));
+  line-height: 1.6;
+}
+:root[data-style='flask'] .chat-md.markdown-body {
+  font-size: calc(14 * var(--fs-unit));
+}
+
+/* --- маскот: крупнее и в цвете — это лицо приложения --- */
+:root[data-style='flask'] .chat-empty-logo {
+  width: 120px;
+  height: 120px;
+  opacity: 1;
+}
+:root[data-style='flask'] .watermark-logo {
+  width: 200px;
+  height: 200px;
+  opacity: 0.35;
+  filter: none;
+}
+
+/* --- лента --- */
+:root[data-style='flask'] .chat-prompt {
+  background: var(--f-prompt);
+  border-radius: 14px 14px 14px 4px;
+  padding: 9px 14px;
+}
+:root[data-style='flask'] .tool-card {
+  border: 1.5px solid var(--f-card-line);
+  border-radius: var(--f-r-card);
+  background: var(--c-bg);
+}
+:root[data-style='flask'] .tool-head {
+  padding: 5px 10px;
+}
+:root[data-style='flask'] .tool-cmd,
+:root[data-style='flask'] .tool-output,
+:root[data-style='flask'] .tool-input,
+:root[data-style='flask'] .diff-view,
+:root[data-style='flask'] .markdown-body pre {
+  border-radius: var(--f-r-field);
+}
+:root[data-style='flask'] .markdown-body .code-run-bar {
+  border-radius: var(--f-r-field) var(--f-r-field) 0 0;
+}
+:root[data-style='flask'] .tool-card.agent > .tool-head .tool-title {
+  color: var(--c-link);
+}
+/* разрешения, вопросы и план — вклеенные карточки с чернильной обводкой */
+:root[data-style='flask'] .interaction {
+  border: 1.5px solid var(--f-line);
+  border-radius: 14px;
+  background: var(--c-bg);
+}
+:root[data-style='flask'] .interaction.permission {
+  border-color: var(--c-warning);
+  background: color-mix(in srgb, var(--c-warning) 7%, var(--c-bg));
+}
+:root[data-style='flask'] .option,
+:root[data-style='flask'] .option-preview,
+:root[data-style='flask'] .plan-body,
+:root[data-style='flask'] .chat-summary,
+:root[data-style='flask'] .chat-notice {
+  border-radius: var(--f-r-field);
+}
+:root[data-style='flask'] .composer {
+  border: 1.5px solid var(--f-line);
+  border-radius: 14px;
+}
+:root[data-style='flask'] .composer:focus-within {
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 3px rgba(60, 181, 89, 0.3);
+}
+/* --- живое — реактивом: свечение и редкий «пузырёк» --- */
+@keyframes flask-bubble {
+  0%,
+  70%,
+  100% {
+    filter: drop-shadow(0 0 2px var(--f-reagent));
+  }
+  85% {
+    filter: drop-shadow(0 0 7px var(--f-reagent));
+  }
+}
+:root[data-style='flask'] .chat-state .codicon-circle-filled,
+:root[data-style='flask'] .live-dot,
+:root[data-style='flask'] .agent-row.running .agent-status,
+:root[data-style='flask'] .todo.in_progress .codicon {
+  color: var(--f-reagent);
+  animation: flask-bubble 2.4s ease-in-out infinite;
+}
+:root[data-style='flask'] .tool-card.running {
+  border-color: var(--f-reagent);
+  box-shadow: 0 0 0 3px rgba(35, 220, 136, 0.18);
+}
+:root[data-style='flask'] .chip.live {
+  background: var(--f-reagent);
+  color: var(--f-ink);
+  box-shadow: 0 0 0 1.5px var(--f-ink);
+}
+:root[data-style='flask'] .chat-state.hibernated .codicon-circle-filled,
+:root[data-style='flask'] .chat-state.closed .codicon-circle-filled,
+:root[data-style='flask'] .chat-state.starting .codicon-circle-filled {
+  color: var(--c-fg-muted);
+  animation: none;
+  filter: none;
+}
+/* без движения — только ровное свечение; индикаторы загрузки остаются (это ответ на действие) */
+@media (prefers-reduced-motion: reduce) {
+  :root[data-style='flask'] .chat-state .codicon-circle-filled,
+  :root[data-style='flask'] .live-dot,
+  :root[data-style='flask'] .agent-row.running .agent-status,
+  :root[data-style='flask'] .todo.in_progress .codicon {
+    animation: none;
+    filter: drop-shadow(0 0 3px var(--f-reagent));
+  }
+}
+
+/* --- кнопки и поля: скругление полей 8, «пилюли» — 999 --- */
+:root[data-style='flask'] .btn,
+:root[data-style='flask'] .input,
+:root[data-style='flask'] .select,
+:root[data-style='flask'] .search-input-wrap,
+:root[data-style='flask'] .git-message,
+:root[data-style='flask'] .tree-input,
+:root[data-style='flask'] .qi-input {
+  border-radius: var(--f-r-field);
+}
+:root[data-style='flask'] .btn {
+  font-weight: 600;
+}
+:root[data-style='flask'] .btn.primary {
+  border-color: var(--f-ink);
+}
+:root[data-style='flask'][data-theme='dark'] .btn.primary {
+  border-color: transparent;
+}
+:root[data-style='flask'] .chip-btn,
+:root[data-style='flask'] .scope-chip,
+:root[data-style='flask'] .badge,
+:root[data-style='flask'] .chip,
+:root[data-style='flask'] .kind-badge,
+:root[data-style='flask'] .skill-badge {
+  border-radius: 999px;
+  font-variant-numeric: tabular-nums;
+}
+:root[data-style='flask'] .badge {
+  font-weight: 600;
+}
+:root[data-style='flask'] button:focus-visible,
+:root[data-style='flask'] a:focus-visible,
+:root[data-style='flask'] summary:focus-visible,
+:root[data-style='flask'] select:focus-visible {
+  outline: 2px solid var(--f-focus);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+:root[data-style='flask'] .input:focus,
+:root[data-style='flask'] .select:focus,
+:root[data-style='flask'] .search-input-wrap:focus-within {
+  outline: none;
+  border-color: var(--c-accent);
+  box-shadow: 0 0 0 3px rgba(60, 181, 89, 0.3);
+}
+
+/* --- вкладки: активная — полоса шерсти сверху --- */
+:root[data-style='flask'] .dockview-theme-efpat .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab {
+  box-shadow: inset 0 3px 0 var(--f-fur);
+}
+:root[data-style='flask'] .ed-tab-title {
+  font-weight: 500;
+}
+
+/* --- всплывающие окна обведены чернилами; скругление по иерархии --- */
+:root[data-style='flask'] .quick-input,
+:root[data-style='flask'] .dialog {
+  border: 1.5px solid var(--f-line);
+  border-radius: var(--f-r-window);
+  box-shadow: 0 12px 32px var(--c-shadow);
+}
+:root[data-style='flask'] .menu-dropdown,
+:root[data-style='flask'] .context-menu,
+:root[data-style='flask'] .toast,
+:root[data-style='flask'] .slash-menu,
+:root[data-style='flask'] .editor-toolbar {
+  border: 1.5px solid var(--f-line);
+  border-radius: var(--f-r-card);
+  box-shadow: 0 8px 24px var(--c-shadow);
+}
+:root[data-style='flask'] .qi-row,
+:root[data-style='flask'] .menu-item {
+  border-radius: 8px;
+}
+:root[data-style='flask'] .skill-card,
+:root[data-style='flask'] .acc-card,
+:root[data-style='flask'] .acc-add {
+  border-radius: var(--f-r-card);
+}
+
+/* --- метки: маркер поиска — реактивом, звезда и план — цветом рожек --- */
+:root[data-style='flask'] mark,
+:root[data-style='flask'] .snippet mark {
+  background: var(--f-mark);
+}
+:root[data-style='flask'] .preview-focus,
+:root[data-style='flask'] .transcript-row.flash > :not(.row-actions) {
+  outline-color: var(--f-reagent);
+}
+:root[data-style='flask'] .starred {
+  color: var(--f-horn);
+}
+:root[data-style='flask'] .kind-badge.k-plan {
+  border-color: var(--f-horn);
+  color: var(--f-horn);
+}
+
+/* числа — табличными цифрами */
+:root[data-style='flask'] .status-item,
+:root[data-style='flask'] .facet-count,
+:root[data-style='flask'] .activity-badge,
+:root[data-style='flask'] .toc-time,
+:root[data-style='flask'] .hit-time,
+:root[data-style='flask'] .git-log-date {
+  font-variant-numeric: tabular-nums;
+}

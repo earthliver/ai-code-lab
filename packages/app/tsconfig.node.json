@@ -1,0 +1,26 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "types": [
+      "node",
+      "electron-vite/node"
+    ],
+    "lib": [
+      "ES2023",
+      "DOM"
+    ],
+    "jsx": "react-jsx"
+  },
+  "include": [
+    "electron.vite.config.ts",
+    "src/main",
+    "src/preload",
+    "src/engine-host",
+    "src/history-host",
+    "src/watcher-host",
+    "src/terminal-host",
+    "src/utility-port.ts",
+    "src/renderer/src/**/*.test.ts",
+    "src/renderer/src/plantuml-core.d.ts"
+  ]
+}

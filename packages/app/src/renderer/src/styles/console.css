@@ -1,0 +1,330 @@
+/*
+ * Стиль «Пульт» (data-style="console" на <html>): наблюдение за живыми агентами, лимитами и контекстом.
+ * Светлая — промышленная эмаль (RAL 7035) и бакелит, тёмная — ночная смена (сине-серый). Главное —
+ * сигнальный оранжевый: заливка кнопок под тёмным текстом; линии, индикаторы и фокус на светлом фоне —
+ * тёмно-оранжевым (--k-signal-ink), иначе не хватает контраста. Токены — theme/themes.ts.
+ *
+ * Смелость — в табло и лампах: строка состояния — бакелитовое табло с янтарными цифрами (табличные цифры
+ * шрифта интерфейса, не моноширинные), статусы — лампы со свечением. Остальное — материал: кнопки
+ * выпуклые, поля утоплены, подписи строчные полужирные, скругления 3 px (окна — 6), вкладки ниже — плотнее.
+ * Шрифты (из @fontsource-variable, без сети): Geologica — интерфейс (острые окончания у заголовков),
+ * Martian Mono — код.
+ */
+
+:root[data-style='console'] {
+  --font-ui: 'Geologica Variable', 'Segoe UI', system-ui, sans-serif;
+  --font-mono: 'Martian Mono Variable', 'Cascadia Code', Consolas, monospace;
+  --k-bakelite: #2b2622;
+  --k-signal-ink: #b4510f;
+  --k-amber: #f5b335;
+  --k-glow: rgba(245, 179, 53, 0.45);
+  --k-well: inset 0 1px 2px rgba(43, 38, 34, 0.24);
+  --k-raised: inset 0 1px 0 rgba(255, 255, 255, 0.75), 0 1px 0 rgba(43, 38, 34, 0.28);
+  --k-key-top: #fbfcfa;
+  --k-key-bottom: #e1e4df;
+  --k-key-edge: #8e9690;
+  --k-primary-top: #f08a3f;
+  --k-primary-bottom: #ea7424;
+  --k-mark: rgba(242, 165, 26, 0.38);
+  accent-color: var(--k-signal-ink);
+}
+:root[data-style='console'][data-theme='dark'] {
+  --k-bakelite: #121619;
+  --k-signal-ink: #ff7a2f;
+  --k-well: inset 0 1px 3px rgba(0, 0, 0, 0.55);
+  --k-raised: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 1px 0 rgba(0, 0, 0, 0.55);
+  --k-key-top: #3a444b;
+  --k-key-bottom: #2d353b;
+  --k-key-edge: #12161a;
+  --k-primary-top: #ff9152;
+  --k-primary-bottom: #ff7a2f;
+  --k-mark: rgba(242, 193, 78, 0.3);
+}
+
+/* --- табло: строка состояния --- */
+:root[data-style='console'] .statusbar {
+  height: 24px;
+  border-top: 1px solid var(--k-bakelite);
+}
+:root[data-style='console'] .status-item {
+  font-weight: 500;
+  letter-spacing: 0.01em;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 6px var(--k-glow);
+}
+:root[data-style='console'] .status-item.accent {
+  background: linear-gradient(var(--k-primary-top), var(--k-primary-bottom));
+  color: var(--c-accent-fg);
+  font-weight: 600;
+  text-shadow: none;
+}
+:root[data-style='console'] .statusbar .status-item.warning {
+  color: #f2c14e;
+}
+:root[data-style='console'] .statusbar .status-item.error {
+  color: #ff6b5b;
+  text-shadow: 0 0 6px rgba(255, 107, 91, 0.5);
+}
+
+/* --- лампы: статусы со свечением --- */
+:root[data-style='console'] .chat-state .codicon-circle-filled,
+:root[data-style='console'] .live-dot,
+:root[data-style='console'] .agent-row .agent-status,
+:root[data-style='console'] .tool-state,
+:root[data-style='console'] .todo .codicon,
+:root[data-style='console'] .toast > .codicon,
+:root[data-style='console'] .interaction-done .codicon {
+  filter: drop-shadow(0 0 2.5px currentColor);
+}
+:root[data-style='console'] .chip.live {
+  background: var(--c-success);
+  color: #ffffff;
+  box-shadow: 0 0 6px var(--c-success);
+}
+
+/* --- подписи строчные и полужирные; капс из кода (Parts.tsx) снимаем --- */
+:root[data-style='console'] .sidebar-title,
+:root[data-style='console'] .section-header,
+:root[data-style='console'] .panel-tab,
+:root[data-style='console'] .toc-head,
+:root[data-style='console'] .facet-title,
+:root[data-style='console'] .date-bucket,
+:root[data-style='console'] .tree-row.root {
+  text-transform: none;
+  letter-spacing: 0.01em;
+  font-size: var(--fs-sm);
+  font-weight: 600;
+}
+:root[data-style='console'] .sidebar-title {
+  font-size: var(--fs-md);
+  color: var(--c-fg);
+  font-variation-settings: 'SHRP' 100;
+}
+:root[data-style='console'] .sidebar-title {
+  text-transform: none;
+}
+:root[data-style='console'] .panel-tab.active {
+  border-bottom: 2px solid var(--k-signal-ink);
+}
+
+/* заголовки — острые окончания Geologica */
+:root[data-style='console'] .welcome h1,
+:root[data-style='console'] .settings-inner h1,
+:root[data-style='console'] .skills-top h1,
+:root[data-style='console'] .transcript-title,
+:root[data-style='console'] .chat-empty h2,
+:root[data-style='console'] .markdown-body h1,
+:root[data-style='console'] .markdown-body h2,
+:root[data-style='console'] .markdown-body h3,
+:root[data-style='console'] .welcome h2,
+:root[data-style='console'] .settings-inner h2 {
+  font-variation-settings: 'SHRP' 100;
+  font-weight: 650;
+  letter-spacing: -0.005em;
+}
+
+/* --- панель действий: активный вид — нажатая клавиша с оранжевой меткой --- */
+:root[data-style='console'] .activitybar {
+  border-bottom-color: var(--k-key-edge);
+}
+:root[data-style='console'] .activity-item.active,
+:root[data-style='console'] .activity-item[aria-expanded='true'] {
+  background: var(--c-bg);
+  box-shadow: var(--k-well);
+}
+:root[data-style='console'] .activity-item.active::before {
+  height: 3px;
+  background: var(--k-signal-ink);
+}
+:root[data-style='console'] .activity-badge {
+  background: var(--c-badge-bg);
+  color: var(--c-badge-fg);
+  text-shadow: 0 0 4px var(--k-glow);
+}
+:root[data-style='console'][data-theme='dark'] .activity-badge {
+  text-shadow: none;
+}
+
+/* --- кнопки выпуклые, поля утоплены --- */
+:root[data-style='console'] .btn {
+  border: 1px solid var(--k-key-edge);
+  border-radius: 3px;
+  background: linear-gradient(var(--k-key-top), var(--k-key-bottom));
+  color: var(--c-fg);
+  box-shadow: var(--k-raised);
+  font-weight: 500;
+}
+:root[data-style='console'] .btn:hover {
+  filter: none;
+  background: var(--k-key-top);
+}
+:root[data-style='console'] .btn:active {
+  background: var(--k-key-bottom);
+  box-shadow: var(--k-well);
+}
+:root[data-style='console'] .btn.primary {
+  background: linear-gradient(var(--k-primary-top), var(--k-primary-bottom));
+  border-color: var(--k-bakelite);
+  color: var(--c-accent-fg);
+  font-weight: 600;
+}
+:root[data-style='console'] .btn.primary:hover {
+  background: var(--k-primary-top);
+}
+:root[data-style='console'] .input,
+:root[data-style='console'] .select,
+:root[data-style='console'] .search-input-wrap,
+:root[data-style='console'] .git-message,
+:root[data-style='console'] .tree-input,
+:root[data-style='console'] .qi-input,
+:root[data-style='console'] .command-center,
+:root[data-style='console'] .composer {
+  border-radius: 3px;
+  box-shadow: var(--k-well);
+}
+:root[data-style='console'] .chip-btn,
+:root[data-style='console'] .scope-chip {
+  border-radius: 3px;
+}
+:root[data-style='console'] .input:focus,
+:root[data-style='console'] .select:focus,
+:root[data-style='console'] .search-input-wrap:focus-within,
+:root[data-style='console'] .composer:focus-within {
+  outline: none;
+  border-color: var(--k-signal-ink);
+  box-shadow: var(--k-well), 0 0 0 1px var(--k-signal-ink);
+}
+:root[data-style='console'] button:focus-visible,
+:root[data-style='console'] a:focus-visible,
+:root[data-style='console'] summary:focus-visible,
+:root[data-style='console'] select:focus-visible {
+  outline: 2px solid var(--k-signal-ink);
+  outline-offset: 1px;
+  border-radius: 3px;
+}
+
+/* --- вкладки плотнее; активная — оранжевая метка сверху --- */
+:root[data-style='console'] .dockview-theme-efpat {
+  --dv-tabs-and-actions-container-height: 30px;
+}
+:root[data-style='console'] .dockview-theme-efpat .dv-tab {
+  border-right-color: var(--c-border);
+}
+:root[data-style='console'] .dockview-theme-efpat .dv-groupview.dv-active-group > .dv-tabs-and-actions-container .dv-tabs-container > .dv-tab.dv-active-tab {
+  box-shadow: inset 0 2px 0 var(--k-signal-ink);
+}
+:root[data-style='console'] .ed-tab-title {
+  font-weight: 500;
+}
+
+/* --- лента: ввод оператора — плашкой с оранжевой меткой, модули инструментов — пластинами --- */
+:root[data-style='console'] .chat-prompt {
+  background: var(--c-button2-bg);
+  border-radius: 3px;
+  border-left: 3px solid var(--k-signal-ink);
+  padding: 6px 12px 6px 10px;
+}
+:root[data-style='console'] .tool-card {
+  border-radius: 3px;
+  background: var(--c-bg);
+  box-shadow: 0 1px 0 rgba(43, 38, 34, 0.1);
+}
+:root[data-style='console'] .tool-card.running {
+  border-color: var(--k-signal-ink);
+}
+:root[data-style='console'] .tool-cmd,
+:root[data-style='console'] .tool-output,
+:root[data-style='console'] .tool-input,
+:root[data-style='console'] .diff-view,
+:root[data-style='console'] .markdown-body pre {
+  border-radius: 2px;
+  box-shadow: var(--k-well);
+}
+:root[data-style='console'] .markdown-body .code-run-bar {
+  border-radius: 2px 2px 0 0;
+  box-shadow: var(--k-well);
+}
+:root[data-style='console'] .tool-card.agent > .tool-head .tool-title {
+  color: var(--c-link);
+}
+:root[data-style='console'] .interaction {
+  border-radius: 3px;
+  border-left-width: 4px;
+  background: var(--c-bg);
+}
+:root[data-style='console'] .interaction.permission {
+  background: color-mix(in srgb, var(--c-warning) 8%, var(--c-bg));
+}
+:root[data-style='console'] .option,
+:root[data-style='console'] .option-preview,
+:root[data-style='console'] .plan-body,
+:root[data-style='console'] .chat-summary,
+:root[data-style='console'] .chat-notice,
+:root[data-style='console'] .skill-card,
+:root[data-style='console'] .acc-card,
+:root[data-style='console'] .acc-add {
+  border-radius: 3px;
+}
+:root[data-style='console'] .markdown-body {
+  font-size: calc(14 * var(--fs-unit));
+  line-height: 1.55;
+}
+/* --- всплывающие окна — панели на кромке --- */
+:root[data-style='console'] .quick-input,
+:root[data-style='console'] .dialog {
+  border: 1px solid var(--k-key-edge);
+  border-radius: 6px;
+  box-shadow: var(--k-raised), 0 10px 28px var(--c-shadow);
+}
+:root[data-style='console'] .menu-dropdown,
+:root[data-style='console'] .context-menu,
+:root[data-style='console'] .toast,
+:root[data-style='console'] .slash-menu,
+:root[data-style='console'] .editor-toolbar {
+  border: 1px solid var(--k-key-edge);
+  border-radius: 4px;
+  box-shadow: 0 6px 18px var(--c-shadow);
+}
+:root[data-style='console'] .qi-row,
+:root[data-style='console'] .menu-item {
+  border-radius: 2px;
+}
+
+:root[data-style='console'] .watermark-logo {
+  filter: grayscale(1);
+  opacity: 0.22;
+}
+
+/* --- метки: маркер поиска — янтарём, звезда — янтарной лампой, план — оранжевым --- */
+:root[data-style='console'] mark,
+:root[data-style='console'] .snippet mark {
+  background: var(--k-mark);
+}
+:root[data-style='console'] .preview-focus,
+:root[data-style='console'] .transcript-row.flash > :not(.row-actions) {
+  outline-color: var(--k-signal-ink);
+}
+:root[data-style='console'] .starred {
+  color: var(--c-warning);
+}
+:root[data-style='console'] .kind-badge.k-plan {
+  border-color: var(--k-signal-ink);
+  color: var(--k-signal-ink);
+}
+:root[data-style='console'] .badge,
+:root[data-style='console'] .chip,
+:root[data-style='console'] .kind-badge,
+:root[data-style='console'] .skill-badge {
+  border-radius: 3px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* числа — табличными цифрами */
+:root[data-style='console'] .facet-count,
+:root[data-style='console'] .activity-badge,
+:root[data-style='console'] .toc-time,
+:root[data-style='console'] .hit-time,
+:root[data-style='console'] .git-log-date,
+:root[data-style='console'] .ctx-label {
+  font-variant-numeric: tabular-nums;
+}

@@ -1,0 +1,42 @@
+{
+  "name": "ai-code-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI Code Lab — desktop workspace for AI: VS Code-style tabs, Claude / Codex / Grok / API chats and agents, Git, search across Claude Code history.",
+  "license": "PolyForm-Noncommercial-1.0.0",
+  "type": "module",
+  "workspaces": [
+    "packages/shared",
+    "packages/files",
+    "packages/git",
+    "packages/history",
+    "packages/agent-kit",
+    "packages/engine",
+    "packages/app"
+  ],
+  "scripts": {
+    "dev": "npm run dev -w @efpat/app",
+    "build": "npm run build -w @efpat/app",
+    "pack": "npm run pack -w @efpat/app",
+    "dist": "npm run dist -w @efpat/app",
+    "dist:msi": "npm run dist:msi -w @efpat/app",
+    "dist:mac": "npm run dist:mac -w @efpat/app",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "licenses": "node scripts/check-licenses.mjs && node scripts/third-party-notices.mjs",
+    "corporate": "node scripts/check-corporate-free.mjs",
+    "check": "npm run typecheck && npm test && npm run build && npm run licenses && npm run corporate",
+    "public:export": "node scripts/public-export.mjs",
+    "test": "node --import tsx --test \"packages/*/src/**/*.test.ts\" \"scripts/*.test.mjs\"",
+    "e2e": "npm run build && node --import tsx --test --test-concurrency=1 \"e2e/*.e2e.ts\"",
+    "guide:shots": "node scripts/guide-shots.mjs"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.2",
+    "playwright": "1.64.0",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  },
+  "overrides": {
+    "dompurify": "^3.4.17"
+  }
+}

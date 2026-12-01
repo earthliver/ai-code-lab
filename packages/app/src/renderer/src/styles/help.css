@@ -1,0 +1,109 @@
+/* --- справка: «Руководство» и «Что нового» (help/HelpDoc.tsx) — оглавление слева, текст со снимками справа --- */
+.help-doc {
+  display: flex;
+  height: 100%;
+  min-width: 0;
+  container-type: inline-size;
+  position: relative;
+}
+.help-toc {
+  flex: none;
+  width: 240px;
+  padding: 24px 8px 24px 16px;
+  border-right: 1px solid var(--c-border);
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.help-toc-head {
+  font-size: var(--fs-xs);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--c-fg-muted);
+  padding: 0 8px 8px;
+}
+.help-toc-row {
+  width: 100%;
+  border: none;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+  padding: 3px 8px;
+  border-radius: var(--radius);
+  color: var(--c-fg-muted);
+  background: none;
+  font-size: var(--fs-sm);
+  line-height: 1.35;
+}
+.help-toc-row.l3 {
+  padding-left: 20px;
+  font-size: var(--fs-xs);
+}
+.help-toc-row:hover {
+  color: var(--c-fg);
+  background: var(--c-list-hover);
+}
+.help-toc-row.active {
+  color: var(--c-fg);
+  background: var(--c-list-inactive);
+  box-shadow: inset 2px 0 0 var(--c-accent);
+}
+/* узкая вкладка — без оглавления, текст на всю ширину */
+@container (max-width: 760px) {
+  .help-toc {
+    display: none;
+  }
+}
+.help-scroll {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+}
+.help-version {
+  margin: 20px 32px -8px;
+  color: var(--c-fg-muted);
+  font-size: var(--fs-sm);
+}
+.help-body {
+  max-width: 980px;
+}
+.help-body h2 {
+  margin-top: 1.8em;
+}
+.help-body h3 {
+  margin-top: 1.4em;
+}
+.help-figure {
+  margin: 14px 0 20px;
+}
+.help-body img.help-shot {
+  display: block;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.12);
+  cursor: zoom-in;
+}
+.help-figure figcaption {
+  margin-top: 6px;
+  color: var(--c-fg-muted);
+  font-size: var(--fs-sm);
+}
+/* снимок целиком: поверх вкладки, щелчок или Esc закрывают */
+.help-zoom {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: auto;
+  padding: 24px;
+  background: color-mix(in srgb, var(--c-bg) 94%, transparent);
+  cursor: zoom-out;
+  outline: none;
+}
+.help-zoom img {
+  display: block;
+  margin: auto;
+  max-width: none;
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+}

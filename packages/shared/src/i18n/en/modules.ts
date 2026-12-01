@@ -1,0 +1,65 @@
+// Английский словарь: модули (Настройки → «Модули»).
+// Ключ — русская строка как в коде (t('…') / tp(n, 'форма|форма|форма')), значение — перевод.
+const dict: Record<string, string> = {
+  // окно: Настройки → «Модули»
+  'Модули': 'Modules',
+  'Дополнительные возможности, которые включаются здесь галочкой.': 'Optional features you turn on here with a checkbox.',
+  'работает': 'running',
+  'выключен': 'off',
+  'Не отправлять': 'Do not send',
+  'нет': 'never',
+  'обновляется…': 'updating…',
+  'Сбросить': 'Reset',
+
+  // окно: карточка модуля, подписи типов данных
+  'Настройки модуля': 'Module settings',
+  'люди': 'people',
+  'клиенты': 'clients',
+  'проекты': 'projects',
+  'термины': 'terms',
+  'почта': 'emails',
+  'СНИЛС': 'SNILS',
+  'ИНН': 'INN',
+  'внутренние хосты': 'internal hosts',
+  // каркас модулей (modules/ModuleCard.tsx, ModuleOff.tsx)
+  'Изменение вступит в силу после перезапуска приложения. Перезапустить сейчас?': 'The change takes effect after the app restarts. Restart now?',
+  'Перезапустить': 'Restart',
+  'Позже': 'Later',
+  'Выключить модуль «{name}»?': 'Turn off the "{name}" module?',
+  'Выключить': 'Turn off',
+  'включится после перезапуска': 'turns on after a restart',
+  'выключится после перезапуска': 'turns off after a restart',
+  'Модуль «{name}» выключен': 'The "{name}" module is off',
+  'Модуль включится после перезапуска приложения.': 'The module turns on after the app restarts.',
+  'Включите его в Настройках → «Модули», и вкладка заработает.': 'Turn it on in Settings → Modules, and this tab will work.',
+  'Включить': 'Turn on',
+  'Модули…': 'Modules…',
+  'Выделили текст в файле, просмотре Markdown, диффе или ленте чата — {key}, меню правой кнопки или кнопка над выделением отправят его в чат с готовым запросом. В диффе — «Объяснить изменения».':
+    'Select text in a file, Markdown preview, diff or chat feed: {key}, the context menu or the button above the selection sends it to a chat with a ready request. In a diff, "Explain Changes".',
+  // модуль «Строка лимитов» (modules/statusLine)
+  'Щелчок — статистика': 'Click for statistics',
+  'Статистика или обновить лимиты': 'Statistics or Refresh Limits',
+  'Строка лимитов': 'Limits Line',
+  'Справа внизу: модель и контекст чата вкладки, его лимиты — Claude 5 ч / 7 дней, Codex 5 ч / неделя, у ключей API и Grok — стоимость вкладки — и расход за день. Щелчок — статистика.':
+    "Bottom right: the model and context of the tab's chat, its limits (Claude 5 h / 7 days, Codex 5 h / week; for API keys and Grok, the cost of the tab) and today's spend. Click for statistics.",
+  'Локальная': 'Local',
+  'локальная': 'local',
+  'Модель: {model}': 'Model: {model}',
+  'Обновлено {time}. Щелчок — статистика': 'Updated {time}. Click for statistics',
+  'Лимиты Codex (подписка ChatGPT)': 'Codex limits (ChatGPT subscription)',
+  'Codex 5ч {five} · нед {week}': 'Codex 5h {five} · wk {week}',
+  '{name}: 5ч {five} · 7д {seven}': '{name}: 5h {five} · 7d {seven}',
+  'Codex: лимиты придут с ответом': 'Codex: limits arrive with a reply',
+  'Codex присылает лимиты 5 часов и недели с первым ходом.': 'Codex sends its 5-hour and weekly limits with the first turn.',
+  'Лимиты подписки аккаунта «{name}»': 'Subscription limits of the "{name}" account',
+  '{name}: лимиты придут с ответом': '{name}: limits arrive with a reply',
+  'Лимиты этого аккаунта приходят с ответами агента.': "This account's limits arrive with the agent's replies.",
+  'Grok · вкладка ≈{sum}': 'Grok · tab ≈{sum}',
+  'Grok · лимитов не сообщает': 'Grok · no limits reported',
+  'Grok не сообщает лимиты подписки.': 'Grok does not report subscription limits.',
+  'Стоимость вкладки — оценка Grok по тарифам, не счёт.': "The tab's cost is Grok's estimate at API prices, not a bill.",
+  'вкладка {sum}': 'tab {sum}',
+  'Оплата по ключу API: стоимость этой вкладки с открытия.': 'Paid by API key: the cost of this tab since it was opened.',
+  'Лимитов подписки у ключа нет.': 'An API key has no subscription limits.',
+}
+export default dict

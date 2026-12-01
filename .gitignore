@@ -1,0 +1,17 @@
+node_modules/
+out/
+dist/
+release/
+release-handoff/
+*.log
+.DS_Store
+# локальные артефакты проб и тестов
+scripts/spikes/.tmp/
+.tmp/
+# секреты не коммитим никогда
+.env
+.env.local
+.tmp*
+# списки пакетов бандла и лицензии — генерируются (npm run licenses)
+packages/app/.licenses/
+packages/app/build/THIRD_PARTY_NOTICES.txt
